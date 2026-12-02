@@ -79,6 +79,7 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
  h1{font-size:20px}
 }
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}.stat b{font-size:22px}}
+#syncBox{position:fixed;top:8px;left:8px;z-index:900;display:flex;gap:4px;align-items:center}#syncBox button{border:1px solid #e4dfd0;background:#fffffff2;border-radius:20px;padding:5px 10px;font-size:13px;cursor:pointer;box-shadow:0 2px 8px #0002;font-family:inherit}#syncNow{padding:5px 9px!important}#syncNow.spin{animation:syspin 1s linear infinite}@keyframes syspin{to{transform:rotate(360deg)}}@media(max-width:560px){#syncTxt{display:none}}
 @page{margin:0}
 @media print{
  html,body{margin:0!important;padding:0!important}
@@ -597,6 +598,7 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 
 <div class="modal" id="modal"><div class="box"><div id="modalBody"></div>
  <div class="actions" style="justify-content:center"><button class="btn gold" onclick="printModal()">🖨 طباعة</button><button class="btn light" onclick="closeModal()">إغلاق</button></div></div></div>
+<div id="syncBox" class="noprint"><button id="syncBtn" onclick="syncMenu()">⚪ <span id="syncTxt"></span></button><button id="syncNow" onclick="syncNow()" title="مزامنة يدوية فورية">⟳</button></div>
 <div id="printArea"></div>
 <div class="dlg" id="dlg"><div class="dbox"><div id="dlgMsg"></div><input id="dlgInput" class="inp" style="display:none"><div class="actions" style="justify-content:flex-end;margin:14px 0 0"><button class="btn light" id="dlgCancel">إلغاء</button><button class="btn" id="dlgOk">موافق</button></div></div></div>
 <div class="toast" id="toast"></div>
@@ -653,7 +655,7 @@ let cur=null, editId=null, curPage='home';
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(db))}
  catch(e){aAlert('تعذّر الحفظ: مساحة التخزين ممتلئة. نزّل نسخة احتياطية واحذف بعض الصور.');}
- refresh();
+ refresh();syPushSoon();
 }
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
 const userPages=u=>u.pages||ROLES[u.role].pages;
@@ -1762,7 +1764,7 @@ function restoreData(inp){
  const f=inp.files[0];if(!f)return;
  const r=new FileReader();
  r.onload=async()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.children)||!Array.isArray(x.payments))throw 0;
-  if(!await aConfirm('سيتم استبدال البيانات الحالية بمحتوى النسخة. متابعة؟'))return;
+  if(!await aConfirm('سيتم استبدال البيانات الحالية بمحتوى النسخة.'+(SY&&SY.ready?'\nوستُطبَّق النسخة على جميع الأجهزة المتصلة بالمزامنة.':'')+' متابعة؟'))return;
   db=normalize(x);save();aAlert('تمت استعادة النسخة الاحتياطية');
   const me=db.users.find(u=>u.u===cur.u);if(!me){logout()}else{cur=me;buildNav();show('backup')}
  }catch(e){aAlert('ملف النسخة الاحتياطية غير صالح')}inp.value=''};
@@ -2097,6 +2099,250 @@ async function delWaiver(id){
  if(!await aConfirm('حذف هذا الإعفاء ('+num(w.amount)+') وإعادة المبلغ إلى المتبقي على الطفل؟'))return;
  db.waivers=db.waivers.filter(x=>x.id!==id);save();
 }
+
+
+/* ---------- المزامنة السحابية الفورية (Firebase Firestore) ---------- */
+const FB_CFG={apiKey:"AIzaSyB_yT97XSJ8g2dDj_PV-xB0syVMxA9-ICQ",authDomain:"bahi-nursery.firebaseapp.com",projectId:"bahi-nursery",storageBucket:"bahi-nursery.firebasestorage.app",messagingSenderId:"996776829870",appId:"1:996776829870:web:57bd2f8c0ca41c16f95e3f"};
+const SYNC_ORG='main',SDK='https://www.gstatic.com/firebasejs/10.12.2/',SH_KEY='bahi_shadow_v1',SYCH=350000;
+const SYNC_ID={children:'id',payments:'id',classes:'id',applicants:'id',staff:'id',expenses:'id',followups:'id',staffAdj:'id',staffEval:'id',incomes:'id',assets:'id',stock:'id',imports:'id',waivers:'id',users:'u'};
+const SYNC_OBJ=['attendance','staffAtt','timetable','settings'],SYNC_LOCAL=['lastBackup'];
+const SYNC_COLS=Object.keys(SYNC_ID).concat(SYNC_OBJ,['meta']);
+var SY={st:'',ready:false,loaded:false,starting:false,busy:false,pend:0,err:'',shadow:{},raw:{},dirty:new Set(),unsubs:[],guard:false};
+var FS=null;
+const h32=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(36)+'.'+s.length};
+const syKey=k=>'k'+String(k).replace(/[^A-Za-z0-9_-]/g,c=>'.'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+const syUnKey=id=>id.charAt(0)==='k'?id.slice(1).replace(/\.([0-9a-f]{4})/g,(m,x)=>String.fromCharCode(parseInt(x,16))):id;
+const syDocId=v=>{const s=String(v);return/^\d+$/.test(s)?s:syKey(s)};
+const syParse=p=>{const i=p.indexOf('/');return[p.slice(0,i),p.slice(i+1)]};
+const syOff=()=>localStorage.getItem('bahi_sync_off')==='1';
+function syFlat(d){
+ const m=new Map();
+ for(const K in SYNC_ID){const f=SYNC_ID[K];(d[K]||[]).forEach(it=>{if(it&&it[f]!==undefined)m.set(K+'/'+syDocId(it[f]),JSON.stringify(it))})}
+ for(const K of SYNC_OBJ){const o=d[K]||{};Object.keys(o).forEach(k=>m.set(K+'/'+syKey(k),JSON.stringify(o[k]===undefined?null:o[k])))}
+ Object.keys(d).forEach(k=>{if(SYNC_ID[k]||SYNC_OBJ.includes(k)||SYNC_LOCAL.includes(k))return;m.set('meta/'+syKey(k),JSON.stringify(d[k]===undefined?null:d[k]))});
+ return m;
+}
+function syApply(p,j){
+ const[K,id]=syParse(p);let v;try{v=JSON.parse(j)}catch(e){return false}
+ if(SYNC_ID[K]){const f=SYNC_ID[K],a=db[K]||(db[K]=[]);if(!v||v[f]===undefined)return false;const i=a.findIndex(x=>x&&x[f]===v[f]);if(i>=0)a[i]=v;else a.push(v);if(K==='users')SY.usersChanged=true}
+ else if(SYNC_OBJ.includes(K)){db[K]=db[K]||{};db[K][syUnKey(id)]=v}
+ else{const k=syUnKey(id);db[k]=(/^seq\d*$/.test(k)&&typeof v==='number')?Math.max(+db[k]||0,v):v}
+ return true;
+}
+function syRemove(p){
+ const[K,id]=syParse(p);
+ if(SYNC_ID[K]){const f=SYNC_ID[K],val=f==='u'?syUnKey(id):Number(id);db[K]=(db[K]||[]).filter(x=>!(x&&x[f]===val));if(K==='users')SY.usersChanged=true}
+ else if(SYNC_OBJ.includes(K)){if(db[K])delete db[K][syUnKey(id)]}
+}
+function syChunks(j){const out=[];let i=0;while(i<j.length){let e=Math.min(j.length,i+SYCH);if(e<j.length){const c=j.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}out.push(j.slice(i,e));i=e}return out.length?out:['']}
+function syLoadShadow(){try{const s=JSON.parse(localStorage.getItem(SH_KEY)||'null');return s&&typeof s==='object'?s:null}catch(e){return null}}
+function syPersistShadow(){try{localStorage.setItem(SH_KEY,JSON.stringify(SY.shadow))}catch(e){}}
+function syHasData(){return['children','payments','applicants','staff','expenses','incomes','classes','followups','stock','assets','imports','waivers','staffAdj','staffEval'].some(k=>(db[k]||[]).length)||Object.keys(db.attendance||{}).length>0}
+function syState(){
+ if(syOff())return['⚪','المزامنة متوقفة على هذا الجهاز'];
+ if(SY.st==='auth')return['🔒','يلزم تسجيل دخول المزامنة'];
+ if(!navigator.onLine)return['🟠','وضع عدم الاتصال'];
+ if(!SY.ready)return SY.st==='retry'?['🟠','تعذّر الاتصال بالسحابة']:['🔄','جاري الاتصال…'];
+ if(SY.pend>0||SY.busy)return['🔄','جاري المزامنة…'];
+ if(SY.err)return['🔴','خطأ: '+SY.err];
+ return['🟢','متصل ومُزامَن'];
+}
+function syUI(){const b=$('syncBtn');if(!b)return;const[ic,tx]=syState();b.firstChild.nodeValue=ic+' ';$('syncTxt').textContent=tx;b.title=tx;$('syncNow').classList.toggle('spin',ic==='🔄')}
+function syErr(e){const c=e&&e.code||String(e&&e.message||e);SY.err=c;if(/permission|unauth/i.test(c))SY.st='auth';syUI()}
+function syRetrySoon(){clearTimeout(SY.rr);SY.rr=setTimeout(()=>{if(syOff())return;if(!SY.loaded)syBoot();else if(!SY.ready)syStart()},15000)}
+async function syBoot(){
+ if(syOff()){syUI();return}
+ if(SY.loaded){return syStart()}
+ try{
+  const[A,Fm,AU]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore.js'),import(SDK+'firebase-auth.js')]);
+  FS=Fm;SY.AU=AU;const app=A.initializeApp(FB_CFG);SY.fs=Fm.getFirestore(app);
+  try{await Fm.enableIndexedDbPersistence(SY.fs)}catch(e){SY.persist=e&&e.code||'x'}
+  SY.auth=AU.getAuth(app);
+  await new Promise(r=>{const u=AU.onAuthStateChanged(SY.auth,()=>{try{u()}catch(e){}r()})});
+  SY.loaded=true;
+ }catch(e){SY.st='retry';SY.err='';syUI();syRetrySoon();return}
+ await syStart();
+}
+async function syStart(){
+ if(!SY.loaded||SY.starting||syOff())return;SY.starting=true;SY.busy=true;syUI();
+ try{
+  await syReconcile();
+  SY.ready=true;SY.st='ok';SY.err='';syListen();await syPush();
+  if(SY.needRefresh){SY.needRefresh=false;syKick()}
+ }catch(e){const c=e&&e.code||'';if(c==='aborted'){SY.st='retry'}else if(/permission|unauth/i.test(c)){SY.st='auth';SY.err=c}else{SY.st='retry';SY.err=''}syRetrySoon()}
+ finally{SY.starting=false;SY.busy=false;syUI()}
+}
+async function syFetchCloud(){
+ const out=new Map(),inc=new Set();
+ const snaps=await Promise.all(SYNC_COLS.map(K=>FS.getDocsFromServer(FS.collection(SY.fs,'orgs',SYNC_ORG,K)).then(s=>[K,s])));
+ for(const[K,s]of snaps){
+  const raw={};s.forEach(d=>{raw[d.id]=d.data()});SY.raw[K]=raw;
+  for(const id in raw){
+   if(id.includes('~'))continue;if(K==='meta'&&id.charAt(0)!=='k')continue;
+   const b=raw[id],n=b.n||1;let j=b.j,ok=true;
+   for(let i=1;i<n;i++){const q=raw[id+'~'+i];if(!q){ok=false;break}j+=q.j}
+   if(ok)out.set(K+'/'+id,{j,n});else inc.add(K+'/'+id);
+  }
+ }
+ return{out,inc};
+}
+const SY_MERGE_MSG='السحابة تحتوي على بيانات، وهذا الجهاز يحتوي على بيانات محفوظة محليًا.\nموافق = دمج: تُضاف إلى السحابة بيانات هذا الجهاز غير الموجودة فيها، وتُعتمد نسخة السحابة عند التعارض.\nإلغاء = استبدال بيانات هذا الجهاز بما في السحابة (تُحفظ نسخة احتياطية محلية أولًا).';
+async function syReconcile(mode){
+ const{out,inc}=await syFetchCloud();
+ const local=syFlat(db);let sh=syLoadShadow();const hasL=syHasData();
+ if(out.size===0&&inc.size===0){
+  SY.shadow={};syPersistShadow();
+  if(hasL||!sh){try{FS.setDoc(FS.doc(SY.fs,'orgs',SYNC_ORG,'meta','_info'),{init:true,at:Date.now()}).catch(()=>{})}catch(e){}}
+  return;
+ }
+ const first=!sh||!hasL||mode==='restore';let merge=false;
+ if(mode==='restore')merge=true;
+ else if(first&&hasL){
+  merge=await aConfirm(SY_MERGE_MSG);
+  if(!merge){try{localStorage.setItem(KEY+'_pre_cloud',JSON.stringify(db))}catch(e){await aAlert('تعذّر حفظ نسخة احتياطية محلية (المساحة ممتلئة). نزّل نسخة احتياطية أولًا ثم أعد المحاولة.');throw{code:'aborted'}}}
+ }
+ const ns={},pull=[],rem=[];
+ for(const p of new Set([...local.keys(),...out.keys(),...inc])){
+  const L=local.get(p),C=out.get(p),S=sh&&sh[p];
+  if(inc.has(p)){if(S)ns[p]=S;continue}
+  const hl=L!==undefined?h32(L):null,hcb=C?h32(C.j):null,hc=C?hcb+':'+C.n:null,hs=S?S.split(':')[0]:null;
+  if(L!==undefined&&C){
+   if(hl===hcb){ns[p]=hc}
+   else if(first){pull.push([p,C.j]);ns[p]=hc}
+   else if(hl===hs){pull.push([p,C.j]);ns[p]=hc}
+   else if(hcb===hs){ns[p]=S}
+   else{ns[p]=hc}
+  }else if(L!==undefined){
+   if(first){if(!merge)rem.push(p)}
+   else if(S&&hl===hs)rem.push(p);
+  }else if(C){
+   if(first||!S){pull.push([p,C.j]);ns[p]=hc}
+   else if(hcb===hs){ns[p]=S}
+   else{pull.push([p,C.j]);ns[p]=hc}
+  }
+ }
+ pull.forEach(([p,j])=>syApply(p,j));rem.forEach(syRemove);
+ db=normalize(db);SY.shadow=ns;syPersistShadow();
+ try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+ if(pull.length||rem.length)SY.needRefresh=true;
+}
+function syListen(){
+ SY.unsubs.forEach(u=>{try{u()}catch(e){}});SY.unsubs=[];
+ for(const K of SYNC_COLS){
+  SY.unsubs.push(FS.onSnapshot(FS.collection(SY.fs,'orgs',SYNC_ORG,K),{includeMetadataChanges:true},snap=>{
+   const raw=SY.raw[K]=SY.raw[K]||{};let any=false;
+   snap.docChanges().forEach(ch=>{
+    if(ch.doc.metadata.hasPendingWrites)return;
+    const id=ch.doc.id;if(ch.type==='removed')delete raw[id];else raw[id]=ch.doc.data();
+    SY.dirty.add(K+'/'+id.split('~')[0]);any=true;
+   });
+   if(any)syProcess();
+  },e=>syErr(e)));
+ }
+}
+function syProcess(){
+ let changed=false;
+ for(const p of Array.from(SY.dirty)){
+  SY.dirty.delete(p);const[K,id]=syParse(p),raw=SY.raw[K]||{},b=raw[id];
+  if(K==='meta'&&id.charAt(0)!=='k')continue;
+  if(!b){if(SY.shadow[p]){syRemove(p);delete SY.shadow[p];changed=true}continue}
+  const n=b.n||1;let j=b.j;
+  for(let i=1;i<n;i++){const q=raw[id+'~'+i];if(!q){j=null;break}j+=q.j}
+  if(j===null)continue;
+  const h=h32(j)+':'+n;if(SY.shadow[p]===h)continue;
+  if(syApply(p,j)){SY.shadow[p]=h;changed=true}
+ }
+ if(changed){db=normalize(db);syPersistShadow();try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}syKick()}
+}
+function syKick(){
+ clearTimeout(SY.rt);
+ SY.rt=setTimeout(function t(){
+  if(document.querySelector('#modal.on')||document.querySelector('#dlg.on')){SY.rt=setTimeout(t,800);return}
+  try{
+   if(cur){const me=db.users.find(u=>u.u===cur.u);if(!me){logout();return}cur=me;if(SY.usersChanged){SY.usersChanged=false;buildNav()}}
+   refresh();
+  }catch(e){}
+ },150);
+}
+function syPushSoon(){if(!SY.ready)return;clearTimeout(SY.pt);SY.pt=setTimeout(syPush,500)}
+async function syPush(){
+ if(!SY.ready||SY.guard||!FS)return;
+ const flat=syFlat(db),ops=[];
+ for(const[p,j]of flat){const h=h32(j),s=SY.shadow[p];if(!s||s.split(':')[0]!==h)ops.push({t:'s',p,j,h,prev:s||''})}
+ for(const p in SY.shadow){if(!flat.has(p))ops.push({t:'d',p,prev:SY.shadow[p]})}
+ if(!ops.length)return;
+ const dels=ops.filter(o=>o.t==='d').length,dc={},sc={};
+ ops.forEach(o=>{if(o.t==='d'){const k=syParse(o.p)[0];dc[k]=(dc[k]||0)+1}});
+ for(const p in SY.shadow){const k=syParse(p)[0];sc[k]=(sc[k]||0)+1}
+ if(dels>=30||Object.keys(dc).some(k=>dc[k]>=5&&dc[k]>sc[k]*0.5)){
+  SY.guard=true;
+  const ok=await aConfirm('سيؤدي هذا إلى حذف '+dels+' عنصرًا من السحابة ومن جميع الأجهزة المتصلة.\nموافق = حذف نهائي\nإلغاء = استرجاع المحذوف من السحابة');
+  SY.guard=false;
+  if(!ok){try{await syReconcile('restore');syKick()}catch(e){syErr(e)}return}
+ }
+ const docOps=[];
+ for(const o of ops){
+  const[K,id]=syParse(o.p),ref=i=>FS.doc(SY.fs,'orgs',SYNC_ORG,K,i?id+'~'+i:id);
+  if(o.t==='s'){
+   const ch=syChunks(o.j),now=Date.now();
+   ch.forEach((c,i)=>docOps.push({r:ref(i),d:i?{j:c,u:now}:{j:c,n:ch.length,u:now}}));
+   const pn=+(o.prev.split(':')[1]||0);for(let i=ch.length;i<pn;i++)docOps.push({r:ref(i)});
+   SY.shadow[o.p]=o.h+':'+ch.length;
+  }else{
+   const pn=+(o.prev.split(':')[1]||1);for(let i=0;i<pn;i++)docOps.push({r:ref(i)});
+   delete SY.shadow[o.p];
+  }
+ }
+ syPersistShadow();
+ for(let i=0;i<docOps.length;i+=400){
+  const part=docOps.slice(i,i+400),b=FS.writeBatch(SY.fs);
+  part.forEach(x=>x.d?b.set(x.r,x.d):b.delete(x.r));
+  SY.pend++;syUI();
+  b.commit().then(()=>{SY.pend--;SY.err='';syUI()}).catch(e=>{
+   SY.pend--;syErr(e);
+   ops.forEach(o=>{if(o.t==='s'){if(o.prev)SY.shadow[o.p]=o.prev;else delete SY.shadow[o.p]}else SY.shadow[o.p]=o.prev});
+   syPersistShadow();
+  });
+ }
+}
+async function syncNow(){
+ if(syOff()){toast('المزامنة متوقفة على هذا الجهاز');return}
+ try{
+  if(!SY.loaded){await syBoot()}
+  else if(!SY.ready){await syStart()}
+  else{SY.busy=true;syUI();await syReconcile();await syPush();SY.busy=false;if(SY.needRefresh){SY.needRefresh=false;syKick()}toast('تمت المزامنة')}
+ }catch(e){syErr(e)}
+ finally{SY.busy=false;syUI()}
+}
+function syncMenu(){
+ const[ic,tx]=syState(),adm=isAdmin();
+ modalBody.innerHTML=`<div><h3 style="margin-top:0">☁️ المزامنة السحابية</h3>
+ <p style="font-size:15px;margin:6px 0"><b>${ic} ${esc(tx)}</b></p>
+ <p style="font-size:12px;color:#555;margin:6px 0">المشروع: ${esc(FB_CFG.projectId)}${SY.persist?' — التخزين المحلي للسحابة غير متاح في هذه النافذة ('+esc(SY.persist)+')، وتبقى بياناتك محفوظة على الجهاز.':''}</p>
+ ${SY.st==='auth'?'<p style="font-size:13px;color:#b33a2e">رفضت السحابة الوصول. إن كانت قواعد Firestore تشترط تسجيل الدخول فسجّل دخول حساب المزامنة. وإن كانت القواعد منتهية الصلاحية فجدّدها من لوحة Firebase.</p>':''}
+ <div class="actions"><button class="btn gold" onclick="closeModal();syncNow()">مزامنة الآن</button>
+ ${adm?`<button class="btn light" onclick="syLogin()">تسجيل دخول المزامنة</button><button class="btn light" onclick="syLogout()">تسجيل خروج المزامنة</button><button class="btn danger" onclick="syToggle()">${syOff()?'تشغيل':'إيقاف'} المزامنة على هذا الجهاز</button>`:''}
+ <button class="btn light" onclick="closeModal()">إغلاق</button></div></div>`;
+ $('modal').classList.add('on');updateBackBtn();
+}
+async function syLogin(){
+ if(!SY.AU){await aAlert('مكتبة المزامنة لم تُحمَّل بعد. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');return}
+ const em=await aPrompt('البريد الإلكتروني لحساب المزامنة (من Firebase Authentication)','text',localStorage.getItem('bahi_sync_email')||'');if(!em)return;
+ const pw=await aPrompt('كلمة مرور حساب المزامنة','password');if(!pw)return;
+ try{await SY.AU.signInWithEmailAndPassword(SY.auth,em.trim(),pw);localStorage.setItem('bahi_sync_email',em.trim());closeModal();toast('تم تسجيل دخول المزامنة');SY.st='';syStart()}
+ catch(e){await aAlert('تعذّر تسجيل الدخول: '+(e&&e.code||e))}
+}
+async function syLogout(){try{if(SY.auth&&SY.AU)await SY.AU.signOut(SY.auth);toast('تم تسجيل خروج المزامنة');SY.st='auth';SY.ready=false;SY.unsubs.forEach(u=>{try{u()}catch(e){}});SY.unsubs=[];syUI()}catch(e){}}
+async function syToggle(){
+ if(syOff()){localStorage.removeItem('bahi_sync_off');closeModal();toast('تم تشغيل المزامنة');syBoot();return}
+ if(!await aConfirm('إيقاف المزامنة على هذا الجهاز؟ ستبقى بياناته محلية ولن تُرسل أو تُستقبل تغييرات حتى تعيد التشغيل.'))return;
+ localStorage.setItem('bahi_sync_off','1');SY.ready=false;SY.unsubs.forEach(u=>{try{u()}catch(e){}});SY.unsubs=[];closeModal();syUI();
+}
+window.addEventListener('online',()=>{syUI();if(!syOff()){if(!SY.loaded)syBoot();else if(!SY.ready)syStart()}});
+window.addEventListener('offline',syUI);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)syPush()});
+window.addEventListener('pagehide',()=>{syPush()});
+syUI();syBoot();
 
 /* Enter = زر الحفظ في كل النماذج */
 document.addEventListener('keydown',function(e){
