@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.bahi_nursery.twa",
+      "sha256_cert_fingerprints": [
+        "18:25:12:C5:E0:2E:51:57:B7:99:A5:70:97:2D:B4:73:3E:9C:7B:73:C5:84:B7:AA:B0:A6:B0:07:30:FE:7F:57"
+      ]
+    }
+  }
+]
