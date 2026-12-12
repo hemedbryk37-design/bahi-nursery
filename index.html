@@ -395,6 +395,7 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 <section id="reports" class="section">
  <h1>التقارير</h1>
  <div class="card" id="finFullCard"><h3>📊 التقرير المالي الشامل (الوارد والصافي)</h3>
+   <div class="actions" style="margin-bottom:6px"><b style="font-size:13px">نوع التقويم للحساب:</b> <button class="btn mini gold" id="ffCalG" onclick="ffSetCal('g')">📅 ميلادي</button><button class="btn mini light" id="ffCalH" onclick="ffSetCal('h')">🌙 هجري</button> <small style="color:#666">(يُضبط فرق رؤية الهلال من «الإعدادات ← تعديل التاريخ الهجري»)</small></div>
    <div class="actions" id="ffQuick" style="margin-bottom:8px"></div>
    <div class="form"><label>من تاريخ<input id="ffFrom" type="date" onchange="ffCustom()"></label><label>إلى تاريخ<input id="ffTo" type="date" onchange="ffCustom()"></label></div>
    <div class="note" id="ffRange" style="margin:8px 0"></div>
@@ -402,6 +403,19 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
    <div id="ffDetail"></div>
    <div class="tw"><table class="table"><thead><tr><th>الشهر</th><th>وارد رسوم الطلاب</th><th>الإيرادات الأخرى</th><th>إجمالي الوارد</th><th>المصروفات</th><th>الصافي</th></tr></thead><tbody id="ffTable"></tbody><tfoot id="ffFoot" style="font-weight:bold;background:#fff3d6"></tfoot></table></div>
    <div class="actions"><button class="btn gold" onclick="printFinFull()">🖨️ طباعة التقرير المالي الشامل</button></div>
+  </div>
+  <div class="card" id="closeCard"><h3>📘 التقرير الختامي للمدة الدراسية</h3>
+   <div class="form">
+    <label>من شهر<span style="display:flex;gap:6px"><select id="clFM" onchange="clChange()"></select><input id="clFY" type="number" style="width:96px" onchange="clChange()"></span></label>
+    <label>إلى شهر<span style="display:flex;gap:6px"><select id="clTM" onchange="clChange()"></select><input id="clTY" type="number" style="width:96px" onchange="clChange()"></span></label>
+    <label>شهر رمضان في مصروفات الطلاب<select id="clRam" onchange="clChange()"><option value="normal">شهر دراسة عادي (يُحسب بالكامل)</option><option value="excluded">إجازة رسمية مستثناة (يسقط من مصروفات الطلاب والأشهر)</option><option value="reduced">دراسة مخفّضة / جزئية</option></select></label>
+    <label>رواتب الموظفين في رمضان<select id="clSalRam" onchange="clChange()"><option value="full">راتب كامل في رمضان</option><option value="half">نصف راتب في رمضان</option><option value="none">بدون راتب في رمضان</option></select></label>
+    <span id="clRamExtra" style="display:none;grid-column:1/-1"><label>طريقة التخفيض<span style="display:flex;gap:6px"><select id="clRamKind" onchange="clChange()"><option value="pct">نسبة مئوية من المصروفات</option><option value="amt">مبلغ شهري لكل طالب</option></select><input id="clRamVal" type="number" min="0" style="width:120px" onchange="clChange()"></span></label></span>
+    <label class="full">طريقة حساب الرواتب والتكاليف للمدة<select id="clSalMode" onchange="clChange()"><option value="auto">١) حساب تلقائي كامل: (الراتب الشهري × أشهر المدة مع خيار رمضان) + المصروفات التشغيلية دون الرواتب المسجّلة يدويًا</option><option value="autoded">٢) تلقائي مع خصم الغياب والتأخير الفعلي من سجل حضور الموظفين</option><option value="actual">٣) المصروفات والرواتب المسجَّلة فعليًا في الخزينة فقط</option></select></label>
+   </div>
+   <div id="clOut"></div>
+   <div class="tw"><table class="table"><thead><tr><th>الشهر</th><th>المقرر للطلاب</th><th>محصّل الرسوم</th><th>إيرادات أخرى</th><th>إجمالي الوارد</th><th>الرواتب</th><th>مصروفات أخرى</th><th>التكلفة</th><th>الصافي</th></tr></thead><tbody id="clTable"></tbody><tfoot id="clFoot" style="font-weight:bold;background:#fff3d6"></tfoot></table></div>
+   <div class="actions"><button class="btn gold" onclick="printClosing()">🖨️ طباعة التقرير الختامي (A4)</button></div>
   </div>
   <div class="card"><h3>ملخص شامل للشهر</h3>
   <label>الشهر<input id="rpMonth" type="month" class="inp" style="max-width:220px" onchange="renderFullReport()"></label>
@@ -1905,7 +1919,7 @@ function refresh(){
  sPaid.textContent=num(db.payments.reduce((t,p)=>t+p.amount,0));
  sBoys.textContent=num(db.children.filter(c=>c.gender==='ذكر').length);sGirls.textContent=num(db.children.filter(c=>c.gender==='أنثى').length);
  recent.innerHTML=db.children.slice().sort((a,b)=>b.id-a.id).slice(0,5).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.cls)}</td><td>${esc(c.parent)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">لا توجد بيانات</td></tr>';
- renderToday();renderBadges();renderIncomes();renderInventory();renderMessages();renderFullReport();renderTimetable();renderFollow();renderSig();renderOverdue();renderDues();renderWeekly();renderHolidayHome();renderFinFull();renderApplicants();renderStaff();renderStaffAtt();renderExpenses();renderAlerts();renderChildren();renderBalList();renderImpList();updTq();renderParents();renderClasses();renderAttendance();renderPayments();renderAccount();renderCard();renderReports();renderUsers();
+ renderToday();renderBadges();renderIncomes();renderInventory();renderMessages();renderFullReport();renderTimetable();renderFollow();renderSig();renderOverdue();renderDues();renderWeekly();renderHolidayHome();renderFinFull();renderClosing();renderApplicants();renderStaff();renderStaffAtt();renderExpenses();renderAlerts();renderChildren();renderBalList();renderImpList();updTq();renderParents();renderClasses();renderAttendance();renderPayments();renderAccount();renderCard();renderReports();renderUsers();
  sMinY.value=Math.floor(s.minM/12);sMinM.value=s.minM%12;sMaxY.value=Math.floor(s.maxM/12);sMaxM.value=s.maxM%12;sAbsPct.value=s.absPct;sEvalMax.value=s.evalMax;sPassPct.value=s.passPct;sDueSoon.value=s.dueSoonDays;sCountry.value=s.countryCode;sWorkStart.value=s.workStart;sWorkEnd.value=s.workEnd;sGrace.value=s.graceMin;sFree.value=s.freeAbsent;sDayBase.value=s.dayBase;sLateDeduct.value=s.lateDeduct;sHours.value=s.hoursPerDay;sAbsConsec.value=s.absConsec;sAbsMonth.value=s.absMonth;
  sHijri.value=String(s.hijriAdj||0);sInstN.value=s.instN;sInstEvery.value=s.instEvery;sInstFirst.value=s.instFirst;sDefFee.value=s.defFee||0;
  sExcMode.value=s.excMode||'pct';sExcVal.value=s.excVal??10;sRefMode.value=s.refMode;sRefDate.value=s.refDate;sStrict.value=s.strict?'1':'0';
@@ -2916,14 +2930,7 @@ function ffCalc(from,to){
  const sum=a=>r2(a.reduce((t,x)=>t+(+x.amount||0),0));
  const grp=(a,fn)=>{const o={};a.forEach(x=>{const k=fn(x)||'—';o[k]=r2((o[k]||0)+(+x.amount||0))});return o};
  const feeIn=sum(pays),othIn=sum(incs),totIn=r2(feeIn+othIn),exp=sum(exps);
- const months=[];
- if(from<=to){let[y,m]=from.slice(0,7).split('-').map(Number);const[ey,em]=to.slice(0,7).split('-').map(Number);
-  for(let n=0;n<600&&(y<ey||(y===ey&&m<=em));n++){
-   const key=y+'-'+pad(m),mk=d=>d.slice(0,7)===key;
-   const fee=sum(pays.filter(p=>mk(p.date))),oth=sum(incs.filter(i=>mk(i.date))),ex=sum(exps.filter(e=>mk(e.date)));
-   months.push({key,label:FF_MON[m-1]+' '+y,fee,oth,tot:r2(fee+oth),exp:ex,net:r2(fee+oth-ex)});
-   m++;if(m>12){m=1;y++}
-  }}
+ const months=ffMonthsFor(from,to).map(mo=>{const inM=d=>d>=mo.start&&d<=mo.end,fee=sum(pays.filter(p=>inM(p.date))),oth=sum(incs.filter(i=>inM(i.date))),ex=sum(exps.filter(e=>inM(e.date)));return{key:mo.key,label:mo.label,fee,oth,tot:r2(fee+oth),exp:ex,net:r2(fee+oth-ex)}});
  const gross=db.children.reduce((t,c)=>t+(+c.fee||0),0);
  return{from,to,feeIn,othIn,totIn,exp,net:r2(totIn-exp),byMethod:grp(pays.concat(incs),x=>x.method||'نقدي'),byIncType:grp(incs,i=>i.type),byCat:grp(exps,e=>e.cat),months,
   coll:{req:r2(gross),paid:r2(db.children.reduce((t,c)=>t+paidOf(c.id),0)),ex:r2(db.children.reduce((t,c)=>t+exTotalOf(c),0)),rem:r2(db.children.reduce((t,c)=>t+remainOf(c),0))}};
@@ -2981,6 +2988,160 @@ function saDenied(id,quick){
  return false;
 }
 const defPlan=()=>{const s=db.settings;return(+s.instN>0&&s.instFirst)?{n:Math.min(24,Math.floor(+s.instN)),first:s.instFirst,every:Math.max(1,Math.floor(+s.instEvery)||1)}:null};
+
+/* ---------- التقويم (ميلادي/هجري) + التقرير الختامي للمدة الدراسية ---------- */
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5);
+const HJC={};
+function hjOf(iso){const k=(db.settings.hijriAdj||0)+'|'+iso;return HJC[k]||(HJC[k]=hijriParts(iso))}
+function hjMonthStart(y,m){
+ const t=today(),h=hjOf(t),est=addDays(t,Math.round((y-h[0])*354.367+(m-h[1])*29.5306-(h[2]-1)));
+ for(let k=0;k<=6;k++)for(const sg of(k?[1,-1]:[0])){const d=addDays(est,sg*k),p=hjOf(d);if(p[0]===y&&p[1]===m&&p[2]===1)return d}
+ return est;
+}
+function hjMonthEnd(y,m){let ny=y,nm=m+1;if(nm>12){nm=1;ny++}return addDays(hjMonthStart(ny,nm),-1)}
+const gMonthEnd=(y,m)=>y+'-'+pad(m)+'-'+pad(new Date(y,m,0).getDate());
+function clMonths(cal,y1,m1,y2,m2){
+ const out=[];let y=y1,m=m1;
+ for(let n=0;n<240&&(y<y2||(y===y2&&m<=m2));n++){
+  if(cal==='g')out.push({key:y+'-'+pad(m),label:FF_MON[m-1]+' '+y,start:y+'-'+pad(m)+'-01',end:gMonthEnd(y,m)});
+  else out.push({key:'h'+y+'-'+pad(m),label:HM[m-1]+' '+y+'هـ',start:hjMonthStart(y,m),end:hjMonthEnd(y,m)});
+  m++;if(m>12){m=1;y++}
+ }
+ return out;
+}
+/* شهور تتقاطع مع فترة (للتقرير الشامل العام) */
+function ffMonthsFor(from,to){
+ if(from>to)return[];
+ const cal=db.settings.finCal||'g';let a,b;
+ if(cal==='g'){const[y1,m1]=from.slice(0,7).split('-').map(Number),[y2,m2]=to.slice(0,7).split('-').map(Number);a=[y1,m1];b=[y2,m2]}
+ else{const p=hjOf(from),q=hjOf(to);a=[p[0],p[1]];b=[q[0],q[1]]}
+ return clMonths(cal,a[0],a[1],b[0],b[1]).map(mo=>({key:mo.key,label:mo.label,start:mo.start<from?from:mo.start,end:mo.end>to?to:mo.end}));
+}
+function ffSetCal(c){db.settings.finCal=c;save()}
+/* رمضان */
+let RC={o:'',pref:[0],runs:[]};
+function ramPrep(from,to){
+ const o=addDays(from,-45),n=dayDiff(o,addDays(to,45))+1,pref=new Array(n+1);pref[0]=0;
+ for(let i=0;i<n;i++)pref[i+1]=pref[i]+(hjOf(addDays(o,i))[1]===9?1:0);
+ const runs=[];let st=null;
+ for(let i=0;i<n;i++){const r=pref[i+1]-pref[i]===1;if(r&&st===null)st=i;if(!r&&st!==null){runs.push([addDays(o,st),addDays(o,i-1)]);st=null}}
+ if(st!==null)runs.push([addDays(o,st),addDays(o,n-1)]);
+ RC={o,pref,runs};
+}
+const ramDays=(a,b)=>{if(b<a)return 0;const i=dayDiff(RC.o,a),j=dayDiff(RC.o,b);return RC.pref[Math.min(j+1,RC.pref.length-1)]-RC.pref[Math.max(i,0)]};
+const ramLenIn=(a,b)=>{const r=RC.runs.find(x=>x[0]<=b&&x[1]>=a);return r?dayDiff(r[0],r[1])+1:30};
+/* إعدادات التقرير الختامي (تُحفظ وتُزامَن مع الإعدادات) */
+function clCfg(){
+ const s=db.settings,c=s.closing=s.closing||{},t=new Date(),ty=t.getFullYear(),tm=t.getMonth()+1,hj=hjOf(today());
+ c.g=c.g||{fy:tm>=8?ty:ty-1,fm:9,ty:tm>=8?ty+1:ty,tm:6};c.h=c.h||{fy:hj[0],fm:1,ty:hj[0],tm:12};
+ c.ram=c.ram||'normal';c.ramKind=c.ramKind||'pct';if(c.ramVal==null)c.ramVal=50;c.salRam=c.salRam||'full';c.salMode=c.salMode||'auto';
+ return c;
+}
+function childSpan(c){
+ const pl=c.plan||defPlan(),n=pl?Math.max(1,(+pl.n||1)*(+pl.every||1)):9,first=(pl&&pl.first)||c.join||db.settings.instFirst||today();
+ const d=new Date(first+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);d.setUTCDate(d.getUTCDate()-1);return[first,d.toISOString().slice(0,10)];
+}
+function expFees(c,a,b,o){
+ const base=Math.max(0,netFee(c)-waivedOf(c.id));if(base<=0)return 0;
+ const[ss,se]=childSpan(c),lo=a>ss?a:ss,hi=b<se?b:se;if(hi<lo)return 0;
+ const rate=base/(dayDiff(ss,se)+1),days=dayDiff(lo,hi)+1,rd=ramDays(lo,hi),norm=(days-rd)*rate;
+ if(o.ram==='excluded')return norm;
+ if(o.ram==='reduced'){
+  if(o.ramKind==='amt')return norm+(rd?(+o.ramVal||0)*rd/ramLenIn(lo,hi):0);
+  return norm+rd*rate*(Math.max(0,Math.min(100,+o.ramVal||0))/100);
+ }
+ return norm+rd*rate;
+}
+function salaryRow(sf,mo,len,rd,fr,ramFac,deduct){
+ const s=db.settings,amt=+sf.amount||0;
+ let pCount=0,aCount=0,eCount=0,lateM=0;
+ Object.keys(db.staffAtt).forEach(d=>{if(d<mo.start||d>mo.end||isHoliday(d))return;const r=db.staffAtt[d][sf.id];if(!r)return;if(r.st==='p'){pCount++;lateM+=lateMin(r.in)+earlyMin(r)}else if(r.st==='a')aCount++;else if(r.st==='e'||r.st==='o'||r.st==='s')eCount++});
+ if(sf.payType==='daily')return amt*(pCount+eCount);
+ let f=1-fr*(1-ramFac);
+ if(sf.hired&&sf.hired>mo.start){if(sf.hired>mo.end)return 0;f*=(dayDiff(sf.hired,mo.end)+1)/len}
+ let sal=amt*f;
+ if(deduct){
+  const daily=amt/(+s.dayBase||30);
+  sal-=Math.max(0,aCount-(+s.freeAbsent||0))*daily;
+  if(s.lateDeduct==='1')sal-=lateM/60/(+s.hoursPerDay||8)*daily;
+ }
+ return Math.max(0,sal);
+}
+function clCompute(){
+ const c=clCfg(),cal=db.settings.finCal||'g',rg=c[cal];
+ const months=clMonths(cal,rg.fy,rg.fm,rg.ty,rg.tm);if(!months.length)return null;
+ const from=months[0].start,to=months[months.length-1].end;ramPrep(from,to);
+ const pays=db.payments.filter(p=>!p.open&&p.date>=from&&p.date<=to),incs=db.incomes.filter(i=>i.date>=from&&i.date<=to),exps=db.expenses.filter(e=>e.date>=from&&e.date<=to);
+ const sum=a=>r2(a.reduce((t,x)=>t+(+x.amount||0),0)),ramFac={full:1,half:.5,none:0}[c.salRam];
+ const staff=db.staff.filter(x=>x.active);let effStudy=0,effSal=0;
+ const rows=months.map(mo=>{
+  const len=dayDiff(mo.start,mo.end)+1,rd=ramDays(mo.start,mo.end),fr=rd/len,inM=d=>d>=mo.start&&d<=mo.end;
+  const fee=sum(pays.filter(p=>inM(p.date))),oth=sum(incs.filter(i=>inM(i.date))),ex=exps.filter(e=>inM(e.date));
+  const expSal=sum(ex.filter(e=>SALCATS.includes(e.cat))),expOth=sum(ex.filter(e=>!SALCATS.includes(e.cat)));
+  let sal=expSal;if(c.salMode!=='actual')sal=r2(staff.reduce((t,sf)=>t+salaryRow(sf,mo,len,rd,fr,ramFac,c.salMode==='autoded'),0));
+  const expected=r2(db.children.reduce((t,ch)=>t+expFees(ch,mo.start,mo.end,c),0));
+  effStudy+=1-(c.ram==='excluded'?fr:0);effSal+=1-fr*(1-ramFac);
+  return{mo,fr,rd,fee,oth,tot:r2(fee+oth),sal,othc:expOth,cost:r2(sal+expOth),net:r2(fee+oth-sal-expOth),expected};
+ });
+ const T=k=>r2(rows.reduce((t,r)=>t+r[k],0)),feeC={},waivC={};
+ pays.forEach(p=>{feeC[p.child]=(feeC[p.child]||0)+p.amount});db.waivers.forEach(w=>{if(w.date>=from&&w.date<=to)waivC[w.child]=(waivC[w.child]||0)+w.amount});
+ const remaining=r2(db.children.reduce((t,ch)=>t+Math.max(0,expFees(ch,from,to,c)-(feeC[ch.id]||0)-(waivC[ch.id]||0)),0));
+ const tot={fee:T('fee'),oth:T('oth'),tot:T('tot'),sal:T('sal'),othc:T('othc'),cost:T('cost'),net:T('net'),expected:T('expected')};
+ return{c,cal,months,rows,from,to,tot,remaining,netExpected:r2(tot.net+remaining),effStudy:Math.round(effStudy*100)/100,effSal:Math.round(effSal*100)/100,
+  ramTxt:c.ram==='normal'?'شهر دراسة عادي':c.ram==='excluded'?'إجازة رسمية مستثناة':('دراسة مخفّضة ('+(c.ramKind==='amt'?num(c.ramVal)+' '+(db.settings.cur||'جنيه')+' لكل طالب':num(c.ramVal)+'٪ من المصروفات')+')'),
+  salTxt:{full:'راتب كامل في رمضان',half:'نصف راتب في رمضان',none:'بدون راتب في رمضان'}[c.salRam],
+  modeTxt:{auto:'حساب تلقائي كامل للرواتب',autoded:'حساب تلقائي مع خصم الغياب والتأخير',actual:'المسجَّل فعليًا في الخزينة فقط'}[c.salMode]};
+}
+function clFill(){
+ const c=clCfg(),cal=db.settings.finCal||'g',r=c[cal],names=cal==='g'?FF_MON:HM,opt=names.map((n,k)=>`<option value="${k+1}">${n}</option>`).join('');
+ const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#closeCard')&&/INPUT|SELECT/.test(ae.tagName))return;
+ $('clFM').innerHTML=$('clTM').innerHTML=opt;$('clFM').value=r.fm;$('clTM').value=r.tm;$('clFY').value=r.fy;$('clTY').value=r.ty;
+ $('clRam').value=c.ram;$('clRamKind').value=c.ramKind;$('clRamVal').value=c.ramVal;$('clSalRam').value=c.salRam;$('clSalMode').value=c.salMode;
+ $('clRamExtra').style.display=c.ram==='reduced'?'':'none';
+}
+function clChange(){
+ const c=clCfg(),cal=db.settings.finCal||'g';
+ if(!(+clFY.value>0&&+clTY.value>0)){return}
+ c[cal]={fy:+clFY.value,fm:+clFM.value,ty:+clTY.value,tm:+clTM.value};
+ c.ram=clRam.value;c.ramKind=clRamKind.value;c.ramVal=+clRamVal.value||0;c.salRam=clSalRam.value;c.salMode=clSalMode.value;
+ save();
+}
+function renderClosing(){
+ const card=$('closeCard');if(!card)return;
+ if(!fin()){card.style.display='none';return}card.style.display='';
+ const cal=db.settings.finCal||'g';
+ ['ffCalG','ffCalH'].forEach(id=>{const e=$(id);if(e)e.className='btn mini '+((id==='ffCalG')===(cal==='g')?'gold':'light')});
+ if(!$('reports').classList.contains('active'))return;
+ clFill();
+ const R=clCompute();
+ if(!R||R.from>R.to){$('clOut').innerHTML='<div class="note">حدّد مدة صحيحة (من شهر إلى شهر).</div>';$('clTable').innerHTML='';$('clFoot').innerHTML='';return}
+ const t=R.tot,nc=n=>n>0?'#087348':n<0?'#b33a2e':'inherit',col=n=>`<td style="font-weight:bold;color:${nc(n)}">${num(n)}</td>`,cu=db.settings.cur||'جنيه';
+ $('clOut').innerHTML=`<div class="note" style="margin:8px 0;line-height:1.9"><b>الفترة:</b> من ${esc(R.months[0].label)} إلى ${esc(R.months[R.months.length-1].label)} (${R.cal==='g'?'التقويم الميلادي':'التقويم الهجري'}${R.cal==='h'&&db.settings.hijriAdj?' — تعديل الهلال '+(db.settings.hijriAdj>0?'+':'')+db.settings.hijriAdj+' يوم':''}) — من ${esc(R.from)} إلى ${esc(R.to)}<br><b>عدد الأشهر:</b> ${num(R.months.length)} — الفعلية للدراسة ${num(R.effStudy)} وللرواتب ${num(R.effSal)}<br><b>شهر رمضان:</b> ${esc(R.ramTxt)} — الرواتب: ${esc(R.salTxt)}<br><b>طريقة الرواتب:</b> ${esc(R.modeTxt)}</div>
+ <div class="grid"><div class="card stat green">إجمالي الوارد الكلي<b>${num(t.tot)}</b><small>رسوم الطلاب ${num(t.fee)} + إيرادات أخرى ${num(t.oth)}</small></div>
+ <div class="card stat red">إجمالي تكلفة المدة<b>${num(t.cost)}</b><small>رواتب ${num(t.sal)} + مصروفات أخرى ${num(t.othc)}</small></div>
+ <div class="card stat ${ffNetCls(t.net)}">الصافي الفعلي (${ffNetTxt(t.net)})<b style="color:${nc(t.net)}">${num(t.net)}</b></div>
+ <div class="card stat gold">المتبقي عند الطلاب عن المدة<b>${num(R.remaining)}</b><small>المقرر للمدة ${num(t.expected)}</small></div></div>
+ <div class="card stat ${ffNetCls(R.netExpected)}" style="margin-top:8px">الصافي المتوقع بعد تحصيل المتبقي<b style="color:${nc(R.netExpected)}">${num(R.netExpected)} ${esc(cu)}</b></div>`;
+ $('clTable').innerHTML=R.rows.map(r=>`<tr><td>${esc(r.mo.label)}${r.rd?`<br><small style="color:#b8860b">رمضان ${num(Math.round(r.fr*100))}٪</small>`:''}</td><td>${num(r.expected)}</td><td>${num(r.fee)}</td><td>${num(r.oth)}</td><td>${num(r.tot)}</td><td>${num(r.sal)}</td><td>${num(r.othc)}</td><td>${num(r.cost)}</td>${col(r.net)}</tr>`).join('');
+ $('clFoot').innerHTML=`<tr><td>إجمالي المدة</td><td>${num(t.expected)}</td><td>${num(t.fee)}</td><td>${num(t.oth)}</td><td>${num(t.tot)}</td><td>${num(t.sal)}</td><td>${num(t.othc)}</td><td>${num(t.cost)}</td>${col(t.net)}</tr>`;
+}
+function printClosing(){
+ const R=clCompute();if(!R){aAlert('حدّد المدة أولًا');return}
+ const s=db.settings,t=R.tot,cu=s.cur||'جنيه',nc=n=>n>0?'#087348':n<0?'#b33a2e':'#222';
+ const kv=(k,v,st)=>`<tr><td>${k}</td><td style="${st||''}">${v}</td></tr>`,m=n=>num(n)+' '+esc(cu);
+ printFlow(`<div class="fr-print"><div class="fr-head"><div class="fr-hr"><h2>${esc(s.name)}</h2><h3>التقرير الختامي للمدة الدراسية</h3><div>من <b>${esc(R.months[0].label)}</b> إلى <b>${esc(R.months[R.months.length-1].label)}</b> (${R.cal==='g'?'ميلادي':'هجري'})</div><div>${esc(today())} — ${esc(hijriStr(today()))}</div></div><img class="fr-logo" src="${LOGO}" alt=""></div>
+ <table class="fr-table" style="margin-bottom:4mm"><thead><tr><th colspan="2">ملخص الفترة</th></tr></thead><tbody>
+ ${kv('الفترة بالتواريخ',esc(R.from)+' إلى '+esc(R.to))}${kv('نوع التقويم',R.cal==='g'?'ميلادي':'هجري'+(s.hijriAdj?' (تعديل الهلال '+(s.hijriAdj>0?'+':'')+s.hijriAdj+' يوم)':''))}${kv('عدد الأشهر / الفعلية للدراسة / للرواتب',num(R.months.length)+' / '+num(R.effStudy)+' / '+num(R.effSal))}${kv('شهر رمضان',esc(R.ramTxt)+' — الرواتب: '+esc(R.salTxt))}${kv('طريقة حساب الرواتب',esc(R.modeTxt))}</tbody></table>
+ <table class="fr-table" style="margin-bottom:4mm"><thead><tr><th colspan="2">الوارد والتكلفة والصافي</th></tr></thead><tbody>
+ ${kv('تحصيل رسوم الطلاب',m(t.fee))}${kv('الإيرادات الأخرى',m(t.oth))}${kv('إجمالي الوارد الكلي',m(t.tot),'font-weight:bold')}${kv('رواتب الموظفين',m(t.sal))}${kv('المصروفات الأخرى',m(t.othc))}${kv('إجمالي تكلفة المدة',m(t.cost),'font-weight:bold')}
+ <tr class="fr-total"><td>الصافي الفعلي (${ffNetTxt(t.net)})</td><td style="color:${nc(t.net)}">${m(t.net)}</td></tr>${kv('المقرر على الطلاب للمدة',m(t.expected))}${kv('المتبقي عند الطلاب عن المدة',m(R.remaining),'font-weight:bold')}
+ <tr class="fr-total"><td>الصافي المتوقع بعد تحصيل المتبقي</td><td style="color:${nc(R.netExpected)}">${m(R.netExpected)}</td></tr></tbody></table>
+ <table class="fr-table"><thead><tr><th>الشهر</th><th>المقرر للطلاب</th><th>محصّل الرسوم</th><th>إيرادات أخرى</th><th>إجمالي الوارد</th><th>الرواتب</th><th>مصروفات أخرى</th><th>التكلفة</th><th>الصافي</th></tr></thead>
+ <tbody>${R.rows.map(r=>`<tr><td>${esc(r.mo.label)}${r.rd?' <small>(رمضان '+num(Math.round(r.fr*100))+'٪)</small>':''}</td><td>${num(r.expected)}</td><td>${num(r.fee)}</td><td>${num(r.oth)}</td><td>${num(r.tot)}</td><td>${num(r.sal)}</td><td>${num(r.othc)}</td><td>${num(r.cost)}</td><td style="font-weight:bold;color:${nc(r.net)}">${num(r.net)}</td></tr>`).join('')}</tbody>
+ <tfoot><tr class="fr-total"><td>إجمالي المدة</td><td>${num(t.expected)}</td><td>${num(t.fee)}</td><td>${num(t.oth)}</td><td>${num(t.tot)}</td><td>${num(t.sal)}</td><td>${num(t.othc)}</td><td>${num(t.cost)}</td><td style="color:${nc(t.net)}">${num(t.net)}</td></tr></tfoot></table>
+ <div style="font-size:11px;color:#555;margin-top:3mm">المقرر للطلاب موزَّع يوميًا على خطة أقساط كل طالب (بعد الخصم والإعفاء) مع مراعاة خيار رمضان؛ والمتبقي = المقرر للمدة − ما حُصِّل − الإعفاءات الاستثنائية، لكل طالب على حدة.</div>${sigBlock('report')}</div>`);
+}
 
 /* ---------- المزامنة السحابية الفورية (Firebase Firestore) ---------- */
 const FB_CFG={apiKey:"AIzaSyB_yT97XSJ8g2dDj_PV-xB0syVMxA9-ICQ",authDomain:"bahi-nursery.firebaseapp.com",projectId:"bahi-nursery",storageBucket:"bahi-nursery.firebasestorage.app",messagingSenderId:"996776829870",appId:"1:996776829870:web:57bd2f8c0ca41c16f95e3f"};
