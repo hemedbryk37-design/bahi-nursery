@@ -18,6 +18,20 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .nav button{width:100%;border:0;background:transparent;color:#fff;text-align:right;padding:11px 12px;border-radius:10px;margin:2px 0;cursor:pointer;display:flex;gap:8px;align-items:center}
 .nav button.active,.nav button:hover{background:#ffffff24}
 .pwmask{-webkit-text-security:disc;text-security:disc}
+#histBar{display:flex;gap:6px;position:sticky;top:0;z-index:30;background:#f5f3eb;padding:4px 0 6px;margin:-8px 0 6px}
+.hb{border:1px solid #d9d3bd;background:#fff;color:#075c3a;border-radius:18px;padding:4px 12px;font-size:13px;cursor:pointer;display:inline-flex;gap:4px;align-items:center;font-family:inherit}
+.hb small{background:#075c3a;color:#fff;border-radius:10px;padding:0 6px;font-size:11px;min-width:16px;text-align:center}.hb small:empty{display:none}
+.hb:disabled{opacity:.4;cursor:default}
+.hbhide{display:none!important}
+.acc{background:#fff;border:1px solid #e4dfd0;border-radius:14px;margin:0 0 10px;overflow:hidden}
+.acc>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:bold;font-size:16px;display:flex;justify-content:space-between;align-items:center;color:#075c3a;user-select:none}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:'◀';font-size:13px;transition:transform .2s}
+.acc[open]>summary{border-bottom:1px solid #eee8d6}
+.acc[open]>summary::after{transform:rotate(-90deg)}
+.acc>.accb{padding:12px 16px 14px}
+@media(max-width:850px){#histBar{display:none!important}.mbar .hb{background:#ffffff26;color:#fff;border:0;padding:5px 8px;font-size:16px;border-radius:8px}.mbar .hb small{background:#fff;color:#075c3a}}
+@media print{#histBar{display:none!important}}
 .userbox{font-size:12px;background:#ffffff14;padding:10px;border-radius:10px;margin-top:12px;line-height:1.8}
 .userbox button{margin-top:6px;width:100%;border:0;border-radius:8px;padding:8px;background:#ffffff26;color:#fff;cursor:pointer}
 .main{margin-right:250px;width:calc(100% - 250px);padding:22px}
@@ -160,9 +174,10 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 </aside>
 
 <main class="main">
+<div id="histBar" class="noprint hbhide"><button class="hb hb-u" onclick="undo()" disabled>↩️ تراجع <small></small></button><button class="hb hb-r" onclick="redo()" disabled>↪️ إعادة <small></small></button></div>
 <div class="note" id="storeWarn" style="display:none;background:#fdecea;border-color:#b33a2e"></div>
 <div class="backbar" id="backBar" style="display:none"><button class="btn light arrowbtn" onclick="goBack()">رجوع</button></div>
-<div class="mbar"><button onclick="toggleSide()">☰</button><button id="backBtnM" class="arrowbtn" onclick="goBack()" style="display:none">رجوع</button><img class="logo-img" alt="" style="height:34px"><b class="nm">إدارة الحضانات ورياض الأطفال</b></div>
+<div class="mbar"><button onclick="toggleSide()">☰</button><button id="backBtnM" class="arrowbtn" onclick="goBack()" style="display:none">رجوع</button><img class="logo-img" alt="" style="height:34px"><b class="nm">إدارة الحضانات ورياض الأطفال</b><span id="histMob" class="hbhide" style="margin-inline-start:auto;display:flex;gap:4px"><button class="hb hb-u" onclick="undo()" disabled>↩️<small></small></button><button class="hb hb-r" onclick="redo()" disabled>↪️<small></small></button></span></div>
 
 <section id="home" class="section">
  <div class="top"><h1>القائمة الرئيسية</h1><div id="today"></div></div>
@@ -632,8 +647,8 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 
 <section id="settings" class="section">
  <h1>الإعدادات</h1>
- <div class="card">
-  <div class="form">
+<details class="acc"><summary>🏫 بيانات الحضانة والهوية والتقويم</summary><div class="accb">
+<div class="form">
    <label>اسم الحضانة<input id="sName"></label>
    <label>الشعار النصي<input id="sSlogan"></label>
    <div class="full"><div style="font-size:13px">شعار الحضانة (يظهر في الشاشات والمطبوعات؛ الافتراضي أيقونة تعليمية عامة حتى ترفع شعارك)</div><div class="actions" style="margin:8px 0;align-items:center"><img class="logo-img" alt="" style="height:54px"><button type="button" class="btn light mini" onclick="sLogoFile.click()">رفع شعار الحضانة</button><button type="button" class="btn danger mini" onclick="logoDel()">استعادة الشعار الافتراضي</button><input type="file" id="sLogoFile" accept="image/*" style="display:none" onchange="logoPick(this)"></div></div>
@@ -642,6 +657,12 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
    <label class="full">العملة (تظهر في السندات والتقارير)<input id="sCur" placeholder="مثال: جنيه"></label>
     <label>رقم فودافون كاش للحضانة<input id="sVoda" inputmode="tel"></label>
     <label>عنوان / رقم إنستاباي (اختياري)<input id="sInsta"></label>
+   <label class="full">تعديل التاريخ الهجري (أيام)<select id="sHijri"><option value="-2">ناقص يومين</option><option value="-1">ناقص يوم</option><option value="0">بدون تعديل</option><option value="1">زائد يوم</option><option value="2">زائد يومين</option></select></label>
+</div>
+<div class="actions"><button class="btn" onclick="saveSettings()">حفظ الإعدادات</button></div>
+</div></details>
+<details class="acc"><summary>💬 قوالب رسائل أولياء الأمور</summary><div class="accb">
+<div class="form">
     <label class="full">نص رسالة التذكير والمطالبة — يمكنك استخدام {child} اسم الطفل، و{due} المبلغ المتبقي، و{nursery} اسم الحضانة<textarea id="sRemind" rows="6" style="width:100%"></textarea></label>
     <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sRemind.value=DEF_REMIND">استرجاع النص الافتراضي</button></div>
     <label class="full">نص رسالة الغياب — المتغيرات: {child} اسم الطفل، {date} التاريخ، {nursery} اسم الحضانة<textarea id="sAbsMsg" rows="4" style="width:100%"></textarea></label>
@@ -654,15 +675,27 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
     <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sExcMsg.value=DEF_EXC">استرجاع نص الاستئذان الافتراضي</button></div>
     <label class="full">نص إشعار الإجازة الطارئة — المتغيرات: {nursery} {date} {day} {reason}<textarea id="sHolMsg" rows="4" style="width:100%"></textarea></label>
     <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sHolMsg.value=DEF_HOL">استرجاع نص الإجازة الافتراضي</button></div>
-   <label class="full">تعديل التاريخ الهجري (أيام)<select id="sHijri"><option value="-2">ناقص يومين</option><option value="-1">ناقص يوم</option><option value="0">بدون تعديل</option><option value="1">زائد يوم</option><option value="2">زائد يومين</option></select></label>
+</div>
+<div class="actions"><button class="btn" onclick="saveSettings()">حفظ الإعدادات</button></div>
+</div></details>
+<details class="acc adminonly"><summary>✍️ التوقيع الإلكتروني والختم الرسمي</summary><div class="accb">
+  <div class="form">
+   <div class="full"><div style="font-size:13px">التوقيع: ارسمه بإصبعك أو ارفع صورة</div>
+    <canvas id="sigPad" width="600" height="200" style="width:100%;max-width:420px;height:140px;border:1px dashed #b18116;border-radius:10px;background:#fff;touch-action:none;margin-top:6px;display:block"></canvas>
+    <div class="actions" style="margin:8px 0"><button type="button" class="btn light mini" onclick="sigClear()">مسح</button><button type="button" class="btn mini" onclick="sigSave()">حفظ التوقيع المرسوم</button><button type="button" class="btn light mini" onclick="sigFile.click()">رفع صورة توقيع</button><button type="button" class="btn danger mini" onclick="delSig('sig')">حذف التوقيع</button></div>
+    <input id="sigFile" type="file" accept="image/*" style="display:none" onchange="imgUpload(this,'sig',500)"><div id="sigPrev"></div></div>
+   <div class="full"><div style="font-size:13px">الختم: ارفع صورته (تُزال الخلفية البيضاء تلقائيًا)</div>
+    <div class="actions" style="margin:8px 0"><button type="button" class="btn light mini" onclick="stampFile.click()">رفع صورة الختم</button><button type="button" class="btn danger mini" onclick="delSig('stamp')">حذف الختم</button></div>
+    <input id="stampFile" type="file" accept="image/*" style="display:none" onchange="imgUpload(this,'stamp',360)"><div id="stampPrev"></div></div>
+   <div class="full"><div style="font-size:13px">إظهارهما في:</div><div id="sigOnBox" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"></div></div>
   </div>
-  <div class="actions"><button class="btn" onclick="saveSettings()">حفظ الإعدادات</button></div>
- </div>
- <div class="card"><h3>تغيير كلمة مروري</h3>
-  <div class="form"><label>كلمة المرور الحالية<input id="oldPass" type="password" autocomplete="new-password"></label><label>الجديدة<input id="newPass" type="password" autocomplete="new-password"></label></div>
-  <div class="actions"><button class="btn gold" onclick="changeMyPass()">تغيير</button></div>
- </div>
- <div class="card adminonly"><h3>شروط القبول (السن)</h3>
+  <div class="note">هما صورتان للتوقيع والختم لأغراض الطباعة الداخلية، وليستا توقيعًا إلكترونيًا معتمدًا رسميًا.</div>
+</div></details>
+<details class="acc adminonly"><summary>💰 الرسوم وخطة الأقساط الافتراضية</summary><div class="accb">
+  <div class="form"><label class="full fin">الرسوم السنوية الافتراضية للطفل الجديد (تُطبَّق تلقائيًا عند تسجيل معلمة لطفل دون صلاحية مالية)<input id="sDefFee" type="number" min="0"></label><label>عدد الأقساط<input id="sInstN" type="number" min="1" max="24"></label><label>كل كم شهر<input id="sInstEvery" type="number" min="1" max="12"></label><label class="full">تاريخ استحقاق أول قسط<input id="sInstFirst" type="date"></label></div>
+  <div class="actions"><button class="btn" onclick="saveInst()">حفظ</button></div>
+</div></details>
+<details class="acc adminonly"><summary>👶 شروط القبول والسن</summary><div class="accb">
   <div class="form">
    <label>الحد الأدنى للسن — سنوات<input id="sMinY" type="number" min="0" max="20"></label>
    <label>و أشهر<input id="sMinM" type="number" min="0" max="11"></label>
@@ -676,25 +709,8 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
   </div>
   <div class="note">الحدود الأولية (٣ إلى ٦ سنوات) مؤقتة، اضبطها حسب شروط الجهة المشرفة عليك. يُقبل الطفل إن كان عمره بين الحدين شاملًا الحدّين. القبول الاستثنائي يُغلق تلقائيًا عند امتلاء المقاعد (مجموع سعات الفصول) أو بلوغ السقف.</div>
   <div class="actions"><button class="btn" onclick="saveAdmission()">حفظ الشروط</button></div>
- </div>
- <div class="card adminonly"><h3>التوقيع والختم</h3>
-  <div class="form">
-   <div class="full"><div style="font-size:13px">التوقيع: ارسمه بإصبعك أو ارفع صورة</div>
-    <canvas id="sigPad" width="600" height="200" style="width:100%;max-width:420px;height:140px;border:1px dashed #b18116;border-radius:10px;background:#fff;touch-action:none;margin-top:6px;display:block"></canvas>
-    <div class="actions" style="margin:8px 0"><button type="button" class="btn light mini" onclick="sigClear()">مسح</button><button type="button" class="btn mini" onclick="sigSave()">حفظ التوقيع المرسوم</button><button type="button" class="btn light mini" onclick="sigFile.click()">رفع صورة توقيع</button><button type="button" class="btn danger mini" onclick="delSig('sig')">حذف التوقيع</button></div>
-    <input id="sigFile" type="file" accept="image/*" style="display:none" onchange="imgUpload(this,'sig',500)"><div id="sigPrev"></div></div>
-   <div class="full"><div style="font-size:13px">الختم: ارفع صورته (تُزال الخلفية البيضاء تلقائيًا)</div>
-    <div class="actions" style="margin:8px 0"><button type="button" class="btn light mini" onclick="stampFile.click()">رفع صورة الختم</button><button type="button" class="btn danger mini" onclick="delSig('stamp')">حذف الختم</button></div>
-    <input id="stampFile" type="file" accept="image/*" style="display:none" onchange="imgUpload(this,'stamp',360)"><div id="stampPrev"></div></div>
-   <div class="full"><div style="font-size:13px">إظهارهما في:</div><div id="sigOnBox" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"></div></div>
-  </div>
-  <div class="note">هما صورتان للتوقيع والختم لأغراض الطباعة الداخلية، وليستا توقيعًا إلكترونيًا معتمدًا رسميًا.</div>
- </div>
- <div class="card adminonly"><h3>خطة الأقساط الافتراضية (للطفل الجديد)</h3>
-  <div class="form"><label class="full fin">الرسوم السنوية الافتراضية للطفل الجديد (تُطبَّق تلقائيًا عند تسجيل معلمة لطفل دون صلاحية مالية)<input id="sDefFee" type="number" min="0"></label><label>عدد الأقساط<input id="sInstN" type="number" min="1" max="24"></label><label>كل كم شهر<input id="sInstEvery" type="number" min="1" max="12"></label><label class="full">تاريخ استحقاق أول قسط<input id="sInstFirst" type="date"></label></div>
-  <div class="actions"><button class="btn" onclick="saveInst()">حفظ</button></div>
- </div>
- <div class="card adminonly"><h3>الموظفون والحضور والتنبيهات</h3>
+</div></details>
+<details class="acc adminonly"><summary>👩‍🏫 الموظفون والأجور وساعات الدوام</summary><div class="accb">
   <div class="form">
    <label>وقت بدء العمل<input id="sWorkStart" type="time"></label>
    <label>وقت انتهاء العمل<input id="sWorkEnd" type="time"></label>
@@ -713,10 +729,15 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
   </div>
   <div class="note">الخصم يُقترح عند صرف الراتب ويعدّله المحاسب. غياب «المعذور» لا يُخصم. راجع قواعدك مع نظام العمل المعمول به عندك.</div>
   <div class="actions"><button class="btn" onclick="saveHR()">حفظ</button></div>
- </div>
- <div class="card adminonly"><h3>منطقة الخطر</h3>
+</div></details>
+<details class="acc"><summary>🔒 الأمان ومنطقة الخطر</summary><div class="accb">
+<h4 style="margin:6px 0">تغيير كلمة مروري</h4>
+  <div class="form"><label>كلمة المرور الحالية<input id="oldPass" type="password" autocomplete="new-password"></label><label>الجديدة<input id="newPass" type="password" autocomplete="new-password"></label></div>
+  <div class="actions"><button class="btn gold" onclick="changeMyPass()">تغيير</button></div>
+<div class="adminonly"><h4 style="margin:14px 0 6px;color:#b33a2e">منطقة الخطر</h4>
   <button class="btn danger" onclick="wipeAll()">مسح جميع البيانات</button>
- </div>
+</div>
+</div></details>
 </section>
 
 <div class="footer" id="footer"></div>
@@ -784,8 +805,57 @@ let cur=null, editId=null, curPage='home';
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(db))}
  catch(e){aAlert('تعذّر الحفظ: مساحة التخزين ممتلئة. نزّل نسخة احتياطية واحذف بعض الصور.');}
- refresh();syPushSoon();
+ histRecord();refresh();syPushSoon();
 }
+/* ---------- تراجع / إعادة (آخر 20 عملية في الجلسة) ---------- */
+const H_MAX=20,H_SKIP=['lastBackup'],H_NAMES={children:'الأطفال',applicants:'المتقدمين',staff:'الموظفين',followups:'المتابعات',staffAdj:'تسويات الموظفين',staffEval:'تقييم الموظفين',incomes:'الإيرادات',assets:'الأصول',stock:'المخزون',imports:'الاستيراد',waivers:'الإعفاءات',timetable:'الجدول الدراسي',periods:'الحصص',recon:'التسوية',expenses:'المصروفات',cats:'التصنيفات',staffAtt:'حضور الموظفين',payments:'الدفعات',attendance:'حضور الأطفال',weekly:'الخطة الأسبوعية',holidays:'الإجازات',weeklyCfg:'إعدادات الأسبوع',classes:'الفصول',users:'المستخدمين',settings:'الإعدادات'};
+let HU=[],HR=[],HP=null,HBUSY=false;
+function hParts(){const p={},l={};for(const k in db){if(H_SKIP.includes(k))continue;const v=db[k];p[k]=JSON.stringify(v);if(Array.isArray(v))l[k]=v.length}return{p,l}}
+function hLabel(a,n,ch){
+ const ks=ch.filter(k=>!/^seq\d*$/.test(k)),nm=ks.slice(0,3).map(k=>{const x=a.l[k],y=n.l[k],t=H_NAMES[k]||k;return((x!==undefined&&y!==undefined)?(y>x?'إضافة':y<x?'حذف':'تعديل'):'تعديل')+' '+t});
+ return(nm.join('، ')+(ks.length>3?' وغيرها':''))||'تعديل';
+}
+function histRecord(){
+ if(HBUSY)return;
+ const n=hParts();if(!HP){HP=n;return}
+ const ch=Object.keys(n.p).filter(k=>n.p[k]!==HP.p[k]);if(!ch.length)return;
+ HU.push({label:hLabel(HP,n,ch),snap:HP,user:cur&&cur.u});if(HU.length>H_MAX)HU.shift();HR=[];HP=n;histUI();
+}
+function histReset(){HU=[];HR=[];try{HP=hParts()}catch(e){HP=null}histUI()}
+function histUI(){
+ const u=HU.length,r=HR.length;
+ document.querySelectorAll('.hb-u').forEach(b=>{b.disabled=!u;b.querySelector('small').textContent=u||'';b.title=u?'تراجع عن: '+HU[u-1].label+' (Ctrl+Z)':'لا توجد خطوات للتراجع'});
+ document.querySelectorAll('.hb-r').forEach(b=>{b.disabled=!r;b.querySelector('small').textContent=r||'';b.title=r?'إعادة: '+HR[r-1].label+' (Ctrl+Y)':'لا توجد خطوات للإعادة'});
+ ['histBar','histMob'].forEach(id=>{const e=$(id);if(e)e.classList.toggle('hbhide',!cur)});
+}
+function hCanUndo(e){if(cur&&!isAdmin()&&e.user&&e.user!==cur.u){toast('هذه الخطوة أجراها مستخدم آخر — التراجع/الإعادة عنها للمدير فقط');return false}return true}
+function histApply(snap){
+ const now=hParts(),uc=snap.p.users!==now.p.users;
+ HBUSY=true;
+ try{for(const k in snap.p)if(snap.p[k]!==now.p[k])db[k]=JSON.parse(snap.p[k]);
+  if(cur){const me=db.users.find(u=>u.u===cur.u);if(!me){HBUSY=false;logout();return}cur=me}
+  save();if(uc)buildNav()}
+ finally{HBUSY=false}
+ HP=hParts();
+}
+function undo(){
+ if(!cur)return;if(!HU.length){toast('لا توجد خطوات للتراجع');return}
+ const e=HU[HU.length-1];if(!hCanUndo(e))return;
+ HU.pop();HR.push({label:e.label,snap:hParts(),user:e.user});
+ histApply(e.snap);histUI();toast('↩️ تم التراجع عن: '+e.label);
+}
+function redo(){
+ if(!cur)return;if(!HR.length){toast('لا توجد خطوات للإعادة');return}
+ const e=HR[HR.length-1];if(!hCanUndo(e))return;
+ HR.pop();HU.push({label:e.label,snap:hParts(),user:e.user});
+ histApply(e.snap);histUI();toast('↪️ تمت إعادة: '+e.label);
+}
+document.addEventListener('keydown',e=>{
+ if(!cur||!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ const t=e.target,tag=(t&&t.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tag)||(t&&t.isContentEditable))return;
+ if(e.code==='KeyZ'&&!e.shiftKey||e.key==='z'&&!e.shiftKey){e.preventDefault();undo()}
+ else if(e.code==='KeyY'||e.key==='y'||(e.code==='KeyZ'&&e.shiftKey)){e.preventDefault();redo()}
+});
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
 const userPages=u=>u.pages||ROLES[u.role].pages;
 const can=p=>cur&&userPages(cur).includes(p);
@@ -803,11 +873,11 @@ function doLogin(){
  loginPass.value='';startSession(x);
 }
 function startSession(x){
- cur=x;$('login').style.display='none';buildNav();
+ cur=x;$('login').style.display='none';buildNav();histReset();
  const first=can(curPage)?curPage:'home';
  show(first,{first:true});
 }
-function logout(){try{localStorage.removeItem(USERKEY)}catch(e){}cur=null;navStack.length=0;updateBackBtn();$('login').style.display='flex';closeSide();updateHint()}
+function logout(){try{localStorage.removeItem(USERKEY)}catch(e){}cur=null;histReset();navStack.length=0;updateBackBtn();$('login').style.display='flex';closeSide();updateHint()}
 function updateHint(){
  const a=db.users.find(u=>u.u==='admin');
  $('loginHint').textContent=!storageOK?STORE_MSG:(a&&a.p===hash('1234'))?'حساب تجريبي: admin / 1234 — غيّر كلمة المرور من الإعدادات':'';
@@ -2664,7 +2734,7 @@ async function wkSaveGroup(){
 }
 function wkCells(key){
  if(db.weekly[key])return db.weekly[key];
- if(key.charAt(0)==='g'){const ids=wkIds(key);return Object.assign({},db.weekly[String(ids[ids.length-1])]||{})}
+ if(key.charAt(0)==='g'){const o={};wkIds(key).forEach(id=>{const m=db.weekly[String(id)]||{};for(const k in m)if(!o[k]&&m[k])o[k]=m[k]});return o}
  return{};
 }
 const wkMat=key=>db.weekly[key]||(db.weekly[key]=Object.assign({},wkCells(key)));
@@ -2687,7 +2757,7 @@ function renderWeekly(){
   +'<div style="margin-top:6px;font-size:12px;color:#555">'+(WK_MERGE?'وضع الدمج مُفعَّل: اضغط على الفصول المراد دمجها (يمكن اختيار فصلين أو أكثر) فيظهر لها جدول موحَّد':'للحصول على جدول موحَّد لعدة فصول اضغط «🔗 دمج مستويات» أو اختر مجموعة مفضلة')+(sel.length>1?' — <button class="btn mini light" onclick="wkSaveGroup()">💾 حفظ التحديد كمجموعة</button>':'')+'</div>';
  if(!sel.length){$('wkHead').innerHTML='';$('wkBody').innerHTML='<tr><td class="empty">لا توجد فصول</td></tr>';$('wkTitle').innerHTML='';return}
  const g=wkCells(key),virtual=!db.weekly[key];
- $('wkTitle').innerHTML=`<h3 style="margin:8px 0">جدول: ${esc(wkTitleG(key))}</h3>${(sel.length>1&&virtual)?'<div class="note" style="margin-bottom:6px">هذا جدول موحّد جديد لهذه المستويات (منسوخ مبدئيًا من آخر فصل في التحديد). يُحفظ ويُزامَن عند أول تعديل.</div>':''}`;
+ $('wkTitle').innerHTML=`<h3 style="margin:8px 0">جدول: ${esc(wkTitleG(key))}</h3>${(sel.length>1&&virtual)?'<div class="note" style="margin-bottom:6px">هذا جدول موحّد جديد لهذه المستويات (منسوخ مبدئيًا: كل خانة من أول فصل معبّأ فيها في التحديد). يُحفظ ويُزامَن عند أول تعديل.</div>':''}`;
  $('wkClash').checked=!!cfg.clash;
  $('wkHead').innerHTML='<tr><th>اليوم</th>'+cfg.periods.map(p=>`<th style="cursor:pointer;min-width:96px" onclick="wkPeriod(${p.id})" title="اضغط لتعديل الحصة وتوقيتها">${esc(p.name)}<br><small style="font-weight:normal">${esc(p.time||'—')}</small></th>`).join('')+'</tr>';
  $('wkBody').innerHTML=WK_DAYS.map((dn,d)=>`<tr><td><b>${dn}</b></td>`+cfg.periods.map(p=>{
@@ -3109,8 +3179,8 @@ function clCompute(){
  const opening=R0(sum(db.payments.filter(p=>p.open))),newPay=R0(sum(db.payments.filter(p=>!p.open&&p.date>=from&&p.date<=to))),collected=opening+newPay;
  const staff=db.staff.filter(x=>x.active),salMonthly=R0(staff.reduce((t,x)=>t+(x.payType==='daily'?(+x.amount||0)*(+db.settings.dayBase||30):(+x.amount||0)),0)),sal=R0(salMonthly*salMonths);
  const expOth=R0(sum(db.expenses.filter(e=>e.date>=from&&e.date<=to&&!SALCATS.includes(e.cat)))),cost=sal+expOth,net=income-cost;
- const remaining=Math.max(0,due-collected),pct=due>0?Math.min(100,Math.round(collected/due*100)):0;
- return{c,cal,months,from,to,kids,mFee,mCnt,auto,ramN,ramFee,stuMonths,salMonths,perKid,gross,disc:R0(disc),waived:R0(waived),exempt,other,due,income,opening,newPay,collected,remaining,pct,staffN:staff.length,salMonthly,sal,expOth,cost,net,cashNet:collected+other-cost};
+ const remaining=r2(db.children.reduce((t,c)=>t+remainOf(c),0)),debtors=db.children.filter(c=>remainOf(c)>0).length,pct=due>0?Math.min(100,Math.round(collected/due*100)):0;
+ return{c,cal,months,from,to,kids,mFee,mCnt,auto,ramN,ramFee,stuMonths,salMonths,perKid,gross,disc:R0(disc),waived:R0(waived),exempt,other,due,income,opening,newPay,collected,remaining,debtors,pct,staffN:staff.length,salMonthly,sal,expOth,cost,net,cashNet:collected+other-cost};
 }
 function clFill(){
  const c=clCfg(),cal=db.settings.finCal||'g',r=c[cal],names=cal==='g'?FF_MON:HM,opt=names.map((n,k)=>`<option value="${k+1}">${n}</option>`).join('');
@@ -3145,7 +3215,7 @@ function clRows(R){
  +r('إجمالي مصروفات ورواتب المدة','الرواتب + المصروفات',m(R.cost),1)
  +r('صافي المدة النهائي','إجمالي الوارد − إجمالي المصروفات والرواتب',m(R.net),1)
  +r('المحصّل فعليًا من الاشتراكات','رصيد مستورد من الإكسل '+m(R.opening)+' + دفعات جديدة في المدة '+m(R.newPay),m(R.collected))
- +r('المتبقي عند الطلاب','اشتراكات المدة بعد الإعفاءات '+m(R.due)+' − المحصّل',m(R.remaining))
+ +r('المتبقي عند الطلاب','مجموع الأرصدة المتبقية الفعلية على المتأخرين ('+m(R.debtors)+' طالب) من كشوف الحسابات',m(R.remaining))
  +r('الصافي النقدي الفعلي','المحصّل + إيرادات أخرى − المصروفات والرواتب',m(R.cashNet),1);
 }
 function renderClosing(){
@@ -3162,7 +3232,7 @@ function renderClosing(){
  <div class="grid"><div class="card stat green">إجمالي وارد المدة<b>${num(R.income)}</b><small>اشتراكات ${num(R.due)} + إيرادات أخرى ${num(R.other)}</small></div>
  <div class="card stat red">إجمالي مصروفات ورواتب المدة<b>${num(R.cost)}</b><small>رواتب ${num(R.sal)} + مصروفات ${num(R.expOth)}</small></div>
  <div class="card stat ${ffNetCls(R.net)}">صافي المدة النهائي (${ffNetTxt(R.net)})<b style="color:${nc(R.net)}">${num(R.net)}</b></div>
- <div class="card stat gold">موقف التحصيل<b>${num(R.pct)}٪</b><small>المحصّل ${num(R.collected)} من ${num(R.due)} — المتبقي ${num(R.remaining)}</small></div></div>`;
+ <div class="card stat gold">موقف التحصيل<b>${num(R.pct)}٪</b><small>المحصّل ${num(R.collected)} من ${num(R.due)} — المتبقي الفعلي ${num(R.remaining)} (${num(R.debtors)} طالب)</small></div></div>`;
  $('clTable').innerHTML=clRows(R);
 }
 function printClosing(){
@@ -3356,7 +3426,7 @@ function syProcess(){
   const h=h32(j)+':'+n;if(SY.shadow[p]===h)continue;
   if(syApply(p,j)){SY.shadow[p]=h;changed=true}
  }
- if(changed){db=normalize(db);syPersistShadow();try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}syKick()}
+ if(changed){db=normalize(db);histReset();syPersistShadow();try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}syKick()}
 }
 function syKick(){
  clearTimeout(SY.rt);
