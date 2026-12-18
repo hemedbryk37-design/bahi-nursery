@@ -182,8 +182,7 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 <section id="home" class="section">
  <div class="top"><h1>القائمة الرئيسية</h1><div id="today"></div></div>
  <div id="holidayHome"></div>
- <div class="actions" style="margin:0 0 10px"><button class="btn" onclick="openHoliday()">🏖️ تسجيل إجازة طارئة</button></div>
- <div id="alertsCard" style="margin:0 0 10px"><button class="btn light" onclick="openAlerts()">🔔 التنبيهات <span id="alertsBadge" style="display:none;background:#d93025;color:#fff;border-radius:999px;min-width:22px;height:22px;line-height:22px;font-size:12px;padding:0 6px;text-align:center;margin-inline-start:6px;font-weight:bold">0</span></button></div>
+ <div class="actions" style="margin:0 0 10px;flex-wrap:wrap;gap:8px"><button class="btn" onclick="openHoliday()">🏖️ تسجيل إجازة طارئة</button><span id="alertsCard"><button class="btn light" onclick="openAlerts()">🔔 التنبيهات <span id="alertsBadge" style="display:none;background:#d93025;color:#fff;border-radius:999px;min-width:22px;height:22px;line-height:22px;font-size:12px;padding:0 6px;text-align:center;margin-inline-start:6px;font-weight:bold">0</span></button></span><button class="btn danger" onclick="logout()">🚪 تسجيل الخروج</button></div>
  <div id="homeMenu"></div>
  <details class="card" id="homeSummary"><summary style="cursor:pointer;font-weight:bold">ملخص اليوم</summary>
   <div class="grid" style="margin-top:12px">
