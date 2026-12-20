@@ -737,6 +737,7 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
   <button class="btn danger" onclick="wipeAll()">مسح جميع البيانات</button>
 </div>
 </div></details>
+<details class="acc adminonly" id="accSync"><summary>☁️ المزامنة السحابية (Firebase)</summary><div class="accb" id="syncPanel"></div></details>
 </section>
 
 <div class="footer" id="footer"></div>
@@ -876,7 +877,7 @@ function startSession(x){
  const first=can(curPage)?curPage:'home';
  show(first,{first:true});
 }
-function logout(){try{localStorage.removeItem(USERKEY)}catch(e){}cur=null;histReset();navStack.length=0;updateBackBtn();$('login').style.display='flex';closeSide();updateHint()}
+function logout(){try{localStorage.removeItem(USERKEY)}catch(e){}cur=null;histReset();syPanelClear();navStack.length=0;updateBackBtn();$('login').style.display='flex';closeSide();updateHint()}
 function updateHint(){
  const a=db.users.find(u=>u.u==='admin');
  $('loginHint').textContent=!storageOK?STORE_MSG:(a&&a.p===hash('1234'))?'حساب تجريبي: admin / 1234 — غيّر كلمة المرور من الإعدادات':'';
@@ -3305,7 +3306,7 @@ function syState(){
  if(SY.err)return['🔴','خطأ: '+SY.err];
  return['🟢','متصل ومُزامَن'];
 }
-function syUI(){const b=$('syncBtn');if(!b)return;const[ic,tx]=syState();b.firstChild.nodeValue=ic+' ';$('syncTxt').textContent=tx;b.title=tx;$('syncNow').classList.toggle('spin',ic==='🔄')}
+function syUI(){const b=$('syncBtn');if(!b)return;const[ic,tx]=syState();b.firstChild.nodeValue=ic+' ';$('syncTxt').textContent=tx;b.title=tx;$('syncNow').classList.toggle('spin',ic==='🔄');const ps=$('syPanelStatus');if(ps)ps.textContent=ic+' '+tx}
 function syErr(e){const c=e&&e.code||String(e&&e.message||e);SY.err=c;if(/permission|unauth/i.test(c))SY.st='auth';syUI()}
 function syRetrySoon(){clearTimeout(SY.rr);SY.rr=setTimeout(()=>{if(syOff())return;if(!SY.loaded)syBoot();else if(!SY.ready)syStart()},15000)}
 async function syBoot(){
@@ -3500,18 +3501,25 @@ async function syncNow(){
  finally{SY.busy=false;syUI()}
 }
 function syncMenu(){
- const[ic,tx]=syState(),adm=isAdmin(),cf=FB_CFG||{},fld=(id,l,v)=>`<label style="display:block;font-size:12px;margin:4px 0">${l}<input id="${id}" value="${esc(v||'')}" autocomplete="off" style="width:100%"></label>`;
- const cfgForm=adm?`<details style="margin:8px 0"${FB_CFG?'':' open'}><summary style="cursor:pointer;font-weight:bold">⚙️ بيانات مشروع Firebase الخاص بك</summary><p style="font-size:12px;color:#555;margin:6px 0">أنشئ مشروعًا في Firebase وفعّل Firestore وAuthentication (بريد/كلمة مرور) ثم انسخ بيانات تطبيق الويب هنا. اتركها فارغة للعمل محليًا بدون مزامنة.</p>${fld('fbKey','apiKey',cf.apiKey)}${fld('fbDom','authDomain',cf.authDomain)}${fld('fbProj','projectId',cf.projectId)}${fld('fbBkt','storageBucket',cf.storageBucket)}${fld('fbSnd','messagingSenderId',cf.messagingSenderId)}${fld('fbApp','appId',cf.appId)}<div class="actions"><button class="btn gold mini" onclick="syCfgSave()">حفظ وإعادة التشغيل</button>${FB_CFG?'<button class="btn danger mini" onclick="syCfgClear()">إزالة والعمل محليًا</button>':''}</div></details>`:'';
- modalBody.innerHTML=`<div><h3 style="margin-top:0">☁️ المزامنة السحابية</h3>
- <p style="font-size:15px;margin:6px 0"><b>${ic} ${esc(tx)}</b></p>
- <p style="font-size:12px;color:#555;margin:6px 0">المشروع: ${FB_CFG?esc(FB_CFG.projectId):'غير مُعدّ — التطبيق يعمل محليًا بدون مزامنة'}${SY.persist?' — التخزين المحلي للسحابة غير متاح في هذه النافذة ('+esc(SY.persist)+')، وتبقى بياناتك محفوظة على الجهاز.':''}</p>
- ${SY.st==='auth'?'<p style="font-size:13px;color:#b33a2e">رفضت السحابة الوصول. إن كانت قواعد Firestore تشترط تسجيل الدخول فسجّل دخول حساب المزامنة. وإن كانت القواعد منتهية الصلاحية فجدّدها من لوحة Firebase.</p>':''}
- ${cfgForm}
- <div class="actions">${FB_CFG?'<button class="btn gold" onclick="closeModal();syncNow()">مزامنة الآن</button>':''}
- ${adm&&FB_CFG?`<button class="btn light" onclick="syLogin()">تسجيل دخول المزامنة</button><button class="btn light" onclick="syLogout()">تسجيل خروج المزامنة</button><button class="btn danger" onclick="syToggle()">${syOff()?'تشغيل':'إيقاف'} المزامنة على هذا الجهاز</button>`:''}
- <button class="btn light" onclick="closeModal()">إغلاق</button></div></div>`;
- $('modal').classList.add('on');updateBackBtn();
+ if(!isAdmin()){const[ic,tx]=syState();toast(ic+' '+tx);return}
+ show('settings');const d=$('accSync');d.open=true;syPanel(true);setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60);
 }
+function syPanelClear(){const p=$('syncPanel');if(p)p.innerHTML=''}
+function syPanel(force){
+ const p=$('syncPanel');if(!p)return;
+ if(!isAdmin()){p.innerHTML='';return}
+ if(!force&&p.contains(document.activeElement))return;
+ const[ic,tx]=syState(),cf=FB_CFG||{};
+ const fld=(id,t,v)=>`<label style="display:block;margin:10px 0 0"><div style="font-weight:bold;font-size:13px;margin-bottom:3px">${t}</div><input id="${id}" value="${esc(v||'')}" autocomplete="off" dir="ltr" style="width:100%;text-align:left"></label>`;
+ p.innerHTML=`<p style="font-size:15px;margin:0 0 6px"><b id="syPanelStatus">${ic} ${esc(tx)}</b></p>
+ <p style="font-size:12px;color:#555;margin:0 0 6px">المشروع: ${FB_CFG?esc(FB_CFG.projectId):'غير مُعدّ — التطبيق يعمل محليًا بدون مزامنة'}${SY.persist?' — التخزين المحلي للسحابة غير متاح في هذه النافذة ('+esc(SY.persist)+')، وتبقى بياناتك محفوظة على الجهاز.':''}</p>
+ ${SY.st==='auth'?'<p style="font-size:13px;color:#b33a2e">رفضت السحابة الوصول. إن كانت قواعد Firestore تشترط تسجيل الدخول فسجّل دخول حساب السحابة. وإن كانت القواعد منتهية الصلاحية فجدّدها من لوحة Firebase.</p>':''}
+ <p style="font-size:12px;color:#555;margin:6px 0">أنشئ مشروعًا في Firebase وفعّل Firestore وAuthentication (بريد/كلمة مرور) ثم انسخ بيانات تطبيق الويب هنا. اتركها فارغة للعمل محليًا بدون مزامنة. هذه المفاتيح تُحفظ على هذا الجهاز فقط ولا تظهر لغير المدير.</p>
+ ${fld('fbKey','1. مفتاح API — apiKey',cf.apiKey)}${fld('fbDom','2. نطاق المصادقة — authDomain',cf.authDomain)}${fld('fbProj','3. معرّف المشروع — projectId',cf.projectId)}${fld('fbBkt','4. مساحة التخزين — storageBucket',cf.storageBucket)}${fld('fbSnd','5. معرّف المرسل — messagingSenderId',cf.messagingSenderId)}${fld('fbApp','6. معرّف التطبيق — appId',cf.appId)}
+ <div class="actions" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn gold" onclick="syCfgSave()">💾 حفظ المفاتيح والاتصال</button>
+ ${FB_CFG?`<button class="btn light" onclick="syLogin()">🔑 تسجيل دخول السحابة</button><button class="btn light" onclick="syLogout()">🚪 تسجيل خروج السحابة</button><button class="btn" onclick="syncNow()">🔄 مزامنة فورية الآن</button><button class="btn light" onclick="syToggle()">${syOff()?'▶️ تشغيل':'⏸️ إيقاف'} المزامنة على هذا الجهاز</button><button class="btn danger" onclick="syCfgClear()">🗑️ مسح إعدادات السحابة</button>`:''}</div>`;
+}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='accSync'&&e.target.open)syPanel(true)},true);
 function syCfgSave(){
  const g=id=>($(id).value||'').trim(),o={apiKey:g('fbKey'),authDomain:g('fbDom'),projectId:g('fbProj'),storageBucket:g('fbBkt'),messagingSenderId:g('fbSnd'),appId:g('fbApp')};
  if(!o.apiKey||!o.projectId||!o.appId){aAlert('أدخل apiKey وprojectId وappId على الأقل');return}
@@ -3527,14 +3535,14 @@ async function syLogin(){
  if(!SY.AU){await aAlert('مكتبة المزامنة لم تُحمَّل بعد. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');return}
  const em=await aPrompt('البريد الإلكتروني لحساب المزامنة (من Firebase Authentication)','text',localStorage.getItem('bahi_sync_email')||'');if(!em)return;
  const pw=await aPrompt('كلمة مرور حساب المزامنة','password');if(!pw)return;
- try{await SY.AU.signInWithEmailAndPassword(SY.auth,em.trim(),pw);localStorage.setItem('bahi_sync_email',em.trim());closeModal();toast('تم تسجيل دخول المزامنة');SY.st='';syStart()}
+ try{await SY.AU.signInWithEmailAndPassword(SY.auth,em.trim(),pw);localStorage.setItem('bahi_sync_email',em.trim());closeModal();toast('تم تسجيل دخول المزامنة');SY.st='';syStart();syPanel(true)}
  catch(e){await aAlert('تعذّر تسجيل الدخول: '+(e&&e.code||e))}
 }
-async function syLogout(){try{if(SY.auth&&SY.AU)await SY.AU.signOut(SY.auth);toast('تم تسجيل خروج المزامنة');SY.st='auth';SY.ready=false;SY.unsubs.forEach(u=>{try{u()}catch(e){}});SY.unsubs=[];syUI()}catch(e){}}
+async function syLogout(){try{if(SY.auth&&SY.AU)await SY.AU.signOut(SY.auth);toast('تم تسجيل خروج المزامنة');SY.st='auth';SY.ready=false;SY.unsubs.forEach(u=>{try{u()}catch(e){}});SY.unsubs=[];syUI();syPanel(true)}catch(e){}}
 async function syToggle(){
- if(syOff()){localStorage.removeItem('bahi_sync_off');closeModal();toast('تم تشغيل المزامنة');syBoot();return}
+ if(syOff()){localStorage.removeItem('bahi_sync_off');toast('تم تشغيل المزامنة');syBoot();syPanel(true);return}
  if(!await aConfirm('إيقاف المزامنة على هذا الجهاز؟ ستبقى بياناته محلية ولن تُرسل أو تُستقبل تغييرات حتى تعيد التشغيل.'))return;
- localStorage.setItem('bahi_sync_off','1');SY.ready=false;SY.unsubs.forEach(u=>{try{u()}catch(e){}});SY.unsubs=[];closeModal();syUI();
+ localStorage.setItem('bahi_sync_off','1');SY.ready=false;SY.unsubs.forEach(u=>{try{u()}catch(e){}});SY.unsubs=[];syUI();syPanel(true);
 }
 window.addEventListener('online',()=>{syUI();if(!syOff()){if(!SY.loaded)syBoot();else if(!SY.ready)syStart()}});
 window.addEventListener('offline',syUI);
