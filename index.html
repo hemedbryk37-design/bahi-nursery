@@ -900,8 +900,8 @@ function buildNav(){
 const navStack=[];let histOK=true;
 function show(id,o){
  if(!can(id))return;curPage=id;
- if(o&&o.first){navStack.length=0;navStack.push(id);try{history.replaceState({p:id},'')}catch(e){histOK=false}}
- else if(!(o&&o.pop)&&navStack[navStack.length-1]!==id){navStack.push(id);try{history.pushState({p:id},'')}catch(e){histOK=false}}
+ if(o&&o.first){navStack.length=0;navStack.push(id)}
+ else if(!(o&&o.pop)&&navStack[navStack.length-1]!==id)navStack.push(id);
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.p===id));
  closeSide();refresh();window.scrollTo(0,0);updateBackBtn();
@@ -913,15 +913,33 @@ function updateBackBtn(){
 function goBack(){
  if($('modal').classList.contains('on')){closeModal();return}
  if(navStack.length<2)return;
- if(histOK){try{history.back();return}catch(e){}}
  navStack.pop();show(navStack[navStack.length-1],{pop:true});
 }
-window.addEventListener('popstate',e=>{
- if(!cur)return;
- if($('modal').classList.contains('on')){closeModal();try{history.pushState({p:curPage},'')}catch(x){}return}
- const p=e.state&&e.state.p;
- if(p&&can(p)){while(navStack.length>1&&navStack[navStack.length-1]!==p)navStack.pop();show(p,{pop:true})}
+/* زر الرجوع في الهاتف: إدخال حارس واحد في سجل المتصفح بعد أول تفاعل، وكل ضغطة رجوع تُعالَج داخل التطبيق */
+var EXITING=false,GUARD_ON=false;
+function guardPush(){try{history.pushState({app:1},'');GUARD_ON=true}catch(e){}}
+(function(){
+ try{history.replaceState({root:1},'')}catch(e){}
+ const ev=['pointerdown','touchstart','keydown','click'],arm=()=>{ev.forEach(t=>document.removeEventListener(t,arm,true));if(!GUARD_ON)guardPush()};
+ ev.forEach(t=>document.addEventListener(t,arm,true));
+})();
+window.addEventListener('popstate',async()=>{
+ if(EXITING)return;
+ const d=$('dlg');
+ if(d.classList.contains('on')){guardPush();($('dlgCancel').style.display==='none'?$('dlgOk'):$('dlgCancel')).click();return}
+ guardPush();
+ if($('modal').classList.contains('on')){closeModal();return}
+ if($('side').classList.contains('open')){closeSide();return}
+ if(cur&&curPage!=='home'){navStack.length=0;navStack.push('home');show('home',{pop:true});return}
+ if(await dialog({msg:'هل تريد إغلاق التطبيق؟',ok:'نعم، إغلاق',cancel:'البقاء في التطبيق'}))exitByBack();
 });
+function exitByBack(){
+ try{localStorage.removeItem(USERKEY)}catch(e){}
+ try{if(window.Android&&Android.exitApp){Android.exitApp();return}}catch(e){}
+ try{if(window.AndroidApp&&AndroidApp.close){AndroidApp.close();return}}catch(e){}
+ EXITING=true;try{history.go(-2)}catch(e){}
+ setTimeout(()=>{EXITING=false;exitNow()},600);
+}
 function toggleSide(){$('side').classList.toggle('open')}function closeSide(){$('side').classList.remove('open')}
 
 /* ---------- الأطفال ---------- */
@@ -2235,6 +2253,9 @@ async function editHijri(t,id){
 /* ---------- إغلاق التطبيق ---------- */
 async function closeApp(){
  if(!await aConfirm('إغلاق التطبيق؟ بياناتك محفوظة على الجهاز.'))return;
+ exitNow();
+}
+function exitNow(){
  try{localStorage.removeItem(USERKEY)}catch(e){}
  try{if(window.Android&&Android.exitApp){Android.exitApp();return}}catch(e){}
  try{if(window.AndroidApp&&AndroidApp.close){AndroidApp.close();return}}catch(e){}
@@ -3608,7 +3629,7 @@ try{
  if(x)startSession(x);
 }catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const APP_VER='v34';
+const APP_VER='v35';
 var appReload=function(){location.replace(location.pathname+'?u='+Date.now())};
 async function verInfo(){
  const a=$('appVer');if(!a)return;a.textContent=APP_VER;
