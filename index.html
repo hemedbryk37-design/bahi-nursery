@@ -738,6 +738,7 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 </div>
 </div></details>
 <details class="acc adminonly" id="accSync"><summary>☁️ المزامنة السحابية (Firebase)</summary><div class="accb" id="syncPanel"></div></details>
+<div class="card" id="verCard"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><div><b style="font-size:16px">الإصدار الحالي: <span id="appVer"></span></b><div id="appVerCache" style="font-size:12px;color:#666;margin-top:2px"></div></div><button class="btn" onclick="appUpdate()">🔄 التحقق وتحديث التطبيق الآن</button></div><div style="font-size:12px;color:#666;margin-top:6px">يمسح نسخة التطبيق المخزَّنة ويسحب أحدث نسخة من الخادم. بياناتك المحلية ومفاتيح المزامنة تبقى كما هي.</div></div>
 </section>
 
 <div class="footer" id="footer"></div>
@@ -1252,7 +1253,7 @@ async function addAdj(){
  if(!sid){await aAlert('اختر الموظف');return}if(amt<=0){await aAlert('أدخل مبلغًا صحيحًا');return}
  db.staffAdj.push({id:Date.now(),staffId:sid,month:adjMonth.value||thisMonth(),type:adjType.value,amount:amt,note:adjNote.value.trim()});adjAmt.value='';adjNote.value='';save();toast('تمت الإضافة');
 }
-async function delAdj(id){if(!await aConfirm('حذف هذا البند؟'))return;db.staffAdj=db.staffAdj.filter(j=>j.id!==id);save()}
+async function delAdj(id){const j0=db.staffAdj.find(j=>j.id===id);if(!j0)return;const s0=db.staff.find(x=>x.id===j0.staffId);if(!await aConfirm('حذف البند «'+(j0.note||j0.type||'—')+'» ('+num(j0.amount)+') الخاص بالموظف «'+(s0?s0.name:'—')+'»؟'))return;db.staffAdj=db.staffAdj.filter(j=>j.id!==id);save()}
 /* مصروفات */
 function onExCat(){
  const isSal=SALCATS.includes(exCat.value);
@@ -1335,7 +1336,7 @@ function openAlerts(){
  $('modal').classList.add('on');updateBackBtn();
 }
 function logoPick(inp){const f=inp.files&&inp.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);db.settings.logo=c.toDataURL('image/png');inp.value='';save();toast('تم رفع الشعار')};im.onerror=()=>aAlert('تعذّر قراءة الصورة');im.src=fr.result};fr.readAsDataURL(f)}
-function logoDel(){delete db.settings.logo;save();toast('تمت استعادة الشعار الافتراضي')}
+async function logoDel(){if(!db.settings.logo){toast('الشعار الحالي هو الافتراضي');return}if(!await aConfirm('حذف شعار الحضانة المرفوع واستعادة الشعار الافتراضي؟'))return;delete db.settings.logo;save();toast('تمت استعادة الشعار الافتراضي')}
 function saveHR(){
  const s=db.settings;
  s.workStart=sWorkStart.value||'08:00';s.workEnd=sWorkEnd.value||'14:00';s.graceMin=Math.max(0,+sGrace.value||0);s.freeAbsent=Math.max(0,+sFree.value||0);s.dayBase=Math.max(1,+sDayBase.value||30);
@@ -1402,7 +1403,7 @@ async function chooseFolder(){
  try{const h=await window.showDirectoryPicker({mode:'readwrite'});dirHandle=h;await idbOp('readwrite',o=>o.put(h,'dir'));toast('تم اختيار المجلد: '+h.name);refreshFolderInfo()}
  catch(e){if(!e||e.name!=='AbortError')aAlert('تعذّر اختيار المجلد في هذه البيئة. ستُحفظ الملفات في «التنزيلات».')}
 }
-async function clearFolder(){dirHandle=null;try{await idbOp('readwrite',o=>o.delete('dir'))}catch(e){}refreshFolderInfo();toast('تم إلغاء المجلد')}
+async function clearFolder(){if(!await aConfirm('إلغاء ربط مجلد حفظ الملفات؟ (لن تُحذف الملفات الموجودة فيه)'))return;dirHandle=null;try{await idbOp('readwrite',o=>o.delete('dir'))}catch(e){}refreshFolderInfo();toast('تم إلغاء المجلد')}
 async function saveToFolder(name,blob){
  if(!dirHandle)return false;
  try{
@@ -1492,7 +1493,7 @@ function addPayment(){
  const p={id:Date.now(),no:db.seq,child:id,amount,date:pDate.value||today(),hijri:pHijri.value.trim(),method:pMethod.value,note:pNote.value.trim(),by:cur.u};
  db.payments.push(p);pAmount.value='';pNote.value='';pHijri.value='';save();showReceipt(p.id);
 }
-async function delPayment(id){if(!await aConfirm('حذف هذه الدفعة؟ لا يمكن التراجع.'))return;db.payments=db.payments.filter(p=>p.id!==id);save()}
+async function delPayment(id){const p0=db.payments.find(x=>x.id===id);if(!p0)return;const c0=db.children.find(x=>x.id===p0.child);if(!await aConfirm('حذف الدفعة ('+num(p0.amount)+') الخاصة بـ «'+(c0?c0.name:'—')+'»'+(p0.date?' بتاريخ '+p0.date:'')+'؟ لا يمكن التراجع.'))return;db.payments=db.payments.filter(p=>p.id!==id);save()}
 function receiptHTML(p){
  const c=db.children.find(x=>x.id===p.child)||{},s=db.settings;
  const r=(k,v)=>`<div class="rrow"><b>${k}</b><span>${v}</span></div>`;
@@ -1526,7 +1527,7 @@ function userPerm(i){
  $('modal').classList.add('on');updateBackBtn();
 }
 function saveUserPerm(i){const sf=+upStaff.value;if(sf)db.users[i].staffId=sf;else delete db.users[i].staffId;db.users[i].selfAtt=upSelf.checked;db.users[i].pages=[...document.querySelectorAll('.pchk')].filter(x=>x.checked).map(x=>x.value);closeModal();save();toast('تم حفظ الصلاحيات')}
-function resetUserPerm(i){delete db.users[i].pages;delete db.users[i].selfAtt;closeModal();save();toast('تمت الإعادة إلى صلاحيات الدور')}
+async function resetUserPerm(i){if(!await aConfirm('إعادة صلاحيات المستخدم «'+db.users[i].u+'» إلى صلاحيات دوره الافتراضية؟'))return;delete db.users[i].pages;delete db.users[i].selfAtt;closeModal();save();toast('تمت الإعادة إلى صلاحيات الدور')}
 /* ---------- تقييم أداء الموظف ---------- */
 function perfStats(id,ym){
  let p=0,a=0,ld=0,lm=0;
@@ -1555,13 +1556,13 @@ function staffPerf(id){
  $('modal').classList.add('on');updateBackBtn();
 }
 function addStaffEval(id){db.staffEval.push({id:Date.now(),staffId:id,month:pfMonth.value||thisMonth(),score:+pfScore.value,note:pfNote.value.trim()});save();staffPerf(id);toast('تم حفظ التقييم')}
-async function delStaffEval(eid,id){if(!await aConfirm('حذف هذا التقييم؟'))return;db.staffEval=db.staffEval.filter(e=>e.id!==eid);save();staffPerf(id)}
+async function delStaffEval(eid,id){const e0=db.staffEval.find(e=>e.id===eid),s0=db.staff.find(x=>x.id===id);if(!await aConfirm('حذف تقييم «'+(s0?s0.name:'—')+'»'+(e0&&e0.month?' لشهر '+e0.month:'')+'؟'))return;db.staffEval=db.staffEval.filter(e=>e.id!==eid);save();staffPerf(id)}
 /* ---------- الجداول والأنصبة ---------- */
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
 function setPeriod(i,k,v){db.periods[i][k]=v;save()}
 function addPeriod(){db.periods.push(['الحصة '+(db.periods.length+1),'','']);save()}
 async function delPeriod(i){
- if(db.periods.length<2)return;if(!await aConfirm('حذف هذه الحصة من كل الجداول؟'))return;
+ if(db.periods.length<2)return;{const pn=db.periods[i];if(!await aConfirm('حذف الحصة «'+(pn&&typeof pn==='object'?(pn.name||pn.label||(i+1)):pn)+'» من كل الجداول؟'))return}
  db.periods.splice(i,1);
  Object.keys(db.timetable).forEach(cn=>{const g=db.timetable[cn],ng={};Object.keys(g).forEach(k=>{const[d,p]=k.split('_').map(Number);if(p===i)return;ng[d+'_'+(p>i?p-1:p)]=g[k]});db.timetable[cn]=ng});save();
 }
@@ -1717,7 +1718,7 @@ function docsPicked(inp){
   compressDoc(f,d=>{if(d){docsDraft.push({name:(f.name||'مستند').replace(/\.[^.]+$/,''),data:d,date:today()});renderDocsDraft()}})});
 }
 function renderDocsDraft(){
- cDocsList.innerHTML=docsDraft.map((d,i)=>`<span style="display:inline-block;margin:0 0 6px 6px;text-align:center"><img src="${d.data}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #ddd;display:block"><button type="button" class="btn danger mini" onclick="docsDraft.splice(${i},1);renderDocsDraft()">حذف</button></span>`).join('');
+ cDocsList.innerHTML=docsDraft.map((d,i)=>`<span style="display:inline-block;margin:0 0 6px 6px;text-align:center"><img src="${d.data}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #ddd;display:block"><button type="button" class="btn danger mini" onclick="delDraftDoc(${i})">حذف</button></span>`).join('');
 }
 function viewDoc(cid,i){const c=db.children.find(x=>x.id===cid);if(!c||!c.docs||!c.docs[i])return;modalBody.innerHTML=`<div class="receipt" style="text-align:center"><h3>${esc(c.docs[i].name)}</h3><img src="${c.docs[i].data}" style="max-width:100%;border-radius:8px"></div>`;$('modal').classList.add('on');updateBackBtn()}
 function transferChild(id){
@@ -1746,7 +1747,8 @@ async function addFollow(){
  db.followups.push({id:Date.now(),child:cid,date:fuDate.value||today(),kind,title:fuTitle.value.trim(),score,note:fuNote.value.trim(),by:cur.u});
  fuTitle.value='';fuScore.value='';fuNote.value='';save();toast('تم الحفظ');
 }
-async function delFollow(id){if(!await aConfirm('حذف هذا السجل؟'))return;db.followups=db.followups.filter(f=>f.id!==id);save()}
+async function delDraftDoc(i){const d=docsDraft[i];if(!d)return;if(!await aConfirm('حذف المستند «'+(d.name||'مستند')+'»؟'))return;docsDraft.splice(i,1);renderDocsDraft()}
+async function delFollow(id){const f0=db.followups.find(f=>f.id===id);if(!f0)return;const c0=db.children.find(x=>x.id===f0.child);if(!await aConfirm('حذف سجل المتابعة «'+(f0.title||f0.kind||'—')+'» للطفل «'+(c0?c0.name:'—')+'»'+(f0.date?' بتاريخ '+f0.date:'')+'؟'))return;db.followups=db.followups.filter(f=>f.id!==id);save()}
 function renderFollow(){
  if(!fuDate.value)fuDate.value=today();fuMax.textContent=db.settings.evalMax||10;fuKindChanged();
  const keep=fuChild.value,keepF=fuFChild.value,opts=db.children.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
@@ -1863,7 +1865,7 @@ async function sigSave(){
  const p=6,w=x1-x0+1+2*p,h=y1-y0+1+2*p,o=document.createElement('canvas');o.width=w;o.height=h;
  o.getContext('2d').drawImage(c,x0-p,y0-p,w,h,0,0,w,h);db.settings.sig=o.toDataURL('image/png');sigClear();save();toast('تم حفظ التوقيع');
 }
-function delSig(k){db.settings[k]='';save()}
+async function delSig(k){const nm=k==='stamp'?'الختم الرسمي':'التوقيع الإلكتروني';if(!await aConfirm('حذف '+nm+' المحفوظ؟ سيختفي من المطبوعات والتقارير.'))return;db.settings[k]='';save()}
 function setSigOn(k,v){db.settings.sigOn=db.settings.sigOn||{};db.settings.sigOn[k]=v;save()}
 function renderSig(){
  const s=db.settings,pv=(src,t)=>src?`<img src="${src}" style="max-height:90px;max-width:220px;border:1px solid #ddd;border-radius:8px;padding:4px;background:#fff">`:`<small style="color:#888">لم يُضف ${t} بعد</small>`;
@@ -1969,7 +1971,7 @@ function restoreData(inp){
  const f=inp.files[0];if(!f)return;
  const r=new FileReader();
  r.onload=async()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.children)||!Array.isArray(x.payments))throw 0;
-  if(!await aConfirm('سيتم استبدال البيانات الحالية بمحتوى النسخة.'+(SY&&SY.ready?'\nوستُطبَّق النسخة على جميع الأجهزة المتصلة بالمزامنة.':'')+' متابعة؟'))return;
+  if(!await aConfirm('سيتم استبدال البيانات الحالية بمحتوى النسخة «'+f.name+'».'+(SY&&SY.ready?'\nوستُطبَّق النسخة على جميع الأجهزة المتصلة بالمزامنة.':'')+' متابعة؟'))return;
   db=normalize(x);save();aAlert('تمت استعادة النسخة الاحتياطية');
   const me=db.users.find(u=>u.u===cur.u);if(!me){logout()}else{cur=me;buildNav();show('backup')}
  }catch(e){aAlert('ملف النسخة الاحتياطية غير صالح')}inp.value=''};
@@ -2293,7 +2295,7 @@ async function doWaive(id){
 }
 async function delWaiver(id){
  if(!isAdmin())return;const w=db.waivers.find(x=>x.id===id);if(!w)return;
- if(!await aConfirm('حذف هذا الإعفاء ('+num(w.amount)+') وإعادة المبلغ إلى المتبقي على الطفل؟'))return;
+ const c0=db.children.find(x=>x.id===w.child);if(!await aConfirm('حذف إعفاء «'+(c0?c0.name:'—')+'» ('+num(w.amount)+') وإعادة المبلغ إلى المتبقي عليه؟'))return;
  db.waivers=db.waivers.filter(x=>x.id!==id);save();
 }
 
@@ -2365,7 +2367,7 @@ function doLedgerSave(id,pid){
 }
 async function doLedgerDel(id,pid){
  const p=db.payments.find(x=>x.id===pid);if(!p)return;
- if(!await aConfirm('حذف '+(p.open?'الرصيد الافتتاحي':'هذه الدفعة')+' ('+num(p.amount)+')؟ سيُعاد حساب المتبقي فورًا.'))return;
+ const c0=db.children.find(x=>x.id===id);if(!await aConfirm('حذف '+(p.open?'الرصيد الافتتاحي':'الدفعة')+' ('+num(p.amount)+') الخاصة بـ «'+(c0?c0.name:'—')+'»؟ سيُعاد حساب المتبقي فورًا.'))return;
  db.payments=db.payments.filter(x=>x.id!==pid);save();openLedger(id);
 }
 async function doLedgerOpening(id){
@@ -2646,7 +2648,7 @@ async function attGroupSave(){
  const n=await aPrompt('اسم المجموعة المفضلة (مثال: قاعة الزهور)');if(!n||!n.trim())return;
  (db.settings.attGroups=db.settings.attGroups||[]).push({id:Date.now(),name:n.trim(),classes:[...ATT_SEL]});save();toast('تم حفظ المجموعة');
 }
-async function attGroupDel(id){if(!await aConfirm('حذف هذه المجموعة المفضلة؟'))return;db.settings.attGroups=(db.settings.attGroups||[]).filter(x=>x.id!==id);save()}
+async function attGroupDel(id){const g0=(db.settings.attGroups||[]).find(x=>x.id===id);if(!await aConfirm('حذف المجموعة المفضلة «'+(g0?g0.name:'—')+'»؟'))return;db.settings.attGroups=(db.settings.attGroups||[]).filter(x=>x.id!==id);save()}
 function renderAttendance(){
  if(!attDate.value)attDate.value=today();if(!attMonth.value)attMonth.value=thisMonth();
  const a=db.attendance[attDate.value]||{};
@@ -2776,9 +2778,10 @@ function wkEdit(key,d,pid){
 }
 const wkChip=i=>doWkSet(db.weeklyCfg.subjects[i]);
 const doWkSave=()=>doWkSet($('wkSubj').value);
-function wkDelSubj(i){db.weeklyCfg.subjects.splice(i,1);save();wkEdit(WKE.key,WKE.d,WKE.pid)}
+async function wkDelSubj(i){if(!await aConfirm('حذف المادة «'+db.weeklyCfg.subjects[i]+'» من قائمة المواد؟'))return;db.weeklyCfg.subjects.splice(i,1);save();wkEdit(WKE.key,WKE.d,WKE.pid)}
 async function doWkSet(v){
  const{key,d,pid}=WKE,cell=d+'_'+pid;v=String(v==null?'':v).trim();
+ if(!v){const o0=wkCells(key)[cell];if(o0&&!await aConfirm('مسح المادة «'+o0+'» من هذه الخانة؟'))return}
  if(v){const o=wkClashFor(key,cell,v);if(o&&!await aConfirm('تنبيه: «'+v+'» مسجّلة أيضًا في «'+o+'» في الوقت نفسه ('+WK_DAYS[d]+').\nهل تريد المتابعة؟'))return}
  const g=wkMat(key);
  if(v){g[cell]=v;if(!db.weeklyCfg.subjects.some(s=>nameKey(s)===nameKey(v)))db.weeklyCfg.subjects.push(v)}
@@ -2793,7 +2796,7 @@ function wkPeriod(pid){
 }
 function doWkPSave(pid){const p=db.weeklyCfg.periods.find(x=>x.id===pid);if(!p)return;p.name=$('wkPName').value.trim()||p.name;p.time=$('wkPTime').value.trim();closeModal();save()}
 async function doWkPDel(pid){
- if(!await aConfirm('حذف هذه الحصة من جداول كل الفصول؟'))return;
+ {const p0=db.weeklyCfg.periods.find(x=>x.id===pid);if(!await aConfirm('حذف الحصة «'+(p0?p0.name:'—')+'» من جداول كل الفصول؟'))return}
  db.weeklyCfg.periods=db.weeklyCfg.periods.filter(x=>x.id!==pid);
  Object.keys(db.weekly).forEach(cid=>{const g=db.weekly[cid];Object.keys(g).forEach(k=>{if(+k.split('_')[1]===pid)delete g[k]});if(!Object.keys(g).length)delete db.weekly[cid]});
  closeModal();save();
@@ -3504,31 +3507,63 @@ function syncMenu(){
  if(!isAdmin()){const[ic,tx]=syState();toast(ic+' '+tx);return}
  show('settings');const d=$('accSync');d.open=true;syPanel(true);setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60);
 }
-function syPanelClear(){const p=$('syncPanel');if(p)p.innerHTML=''}
+var SY_EDIT=false;
+function syEditKeys(on){SY_EDIT=!!on;syPanel(true);if(on){const e=$('fbKey');if(e)e.focus()}}
+function syPanelClear(){SY_EDIT=false;const p=$('syncPanel');if(p)p.innerHTML=''}
+function fbParse(t){
+ t=String(t||'');
+ const keys=['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'];
+ const clean=v=>String(v||'').replace(/^\s*\d+\s*[.)\-–:]\s+/,'').replace(/^[\s"'`“”‘’]+|[\s"'`“”‘’,;]+$/g,'').replace(/\s+/g,'');
+ const o={};
+ keys.forEach(k=>{const m=t.match(new RegExp('["\']?'+k+'["\']?\\s*[:=]\\s*["\'`“‘]?([^"\'`”’,\\r\\n}]+)','i'));if(m){const v=clean(m[1]);if(v)o[k]=v}});
+ if(Object.keys(o).length>=3)return o;
+ const lines=t.split(/[\r\n]+/).filter(l=>!/[{}]|firebaseConfig|^\s*(import|const|var|let|\/\/)/.test(l)).map(clean).filter(Boolean);
+ if(lines.length>=6){keys.forEach((k,i)=>o[k]=lines[i]);return o}
+ return Object.keys(o).length?o:null;
+}
+function syFillFrom(t){
+ const o=fbParse(t);if(!o){aAlert('لم أستطع التعرف على المفاتيح في النص الملصوق. الصق كود firebaseConfig كاملًا أو 6 أسطر بالترتيب.');return false}
+ const ids={apiKey:'fbKey',authDomain:'fbDom',projectId:'fbProj',storageBucket:'fbBkt',messagingSenderId:'fbSnd',appId:'fbApp'};
+ let n=0;for(const k in ids)if(o[k]&&$(ids[k])){$(ids[k]).value=o[k];n++}
+ const miss=Object.keys(ids).filter(k=>!o[k]);
+ toast('تم توزيع '+n+' من 6 مفاتيح');
+ if(miss.length)aAlert('لم أجد هذه المفاتيح في النص، أكملها يدويًا: '+miss.join('، '));
+ return true;
+}
+function syPaste(ev){
+ const cd=ev.clipboardData||window.clipboardData;if(!cd)return;const t=cd.getData('text');if(!t)return;
+ const multi=/[\r\n]/.test(t.trim())||(/apiKey\s*[:=]/i.test(t)&&/projectId\s*[:=]/i.test(t));
+ if(!multi)return;ev.preventDefault();syFillFrom(t);
+}
+async function syPasteBtn(){
+ try{const t=await navigator.clipboard.readText();syFillFrom(t)}catch(e){aAlert('تعذّرت قراءة الحافظة. اضغط مطولًا داخل الخانة الأولى والصق النص.')}
+}
 function syPanel(force){
  const p=$('syncPanel');if(!p)return;
  if(!isAdmin()){p.innerHTML='';return}
  if(!force&&p.contains(document.activeElement))return;
  const[ic,tx]=syState(),cf=FB_CFG||{};
- const fld=(id,t,v)=>`<label style="display:block;margin:10px 0 0"><div style="font-weight:bold;font-size:13px;margin-bottom:3px">${t}</div><input id="${id}" value="${esc(v||'')}" autocomplete="off" dir="ltr" style="width:100%;text-align:left"></label>`;
+ const locked=!!FB_CFG&&!SY_EDIT,fld=(id,t,v)=>`<label style="display:block;margin:10px 0 0"><div style="font-weight:bold;font-size:13px;margin-bottom:3px">${t}</div><input id="${id}" value="${esc(v||'')}" autocomplete="off" dir="ltr" ${locked?'readonly':'onpaste="syPaste(event)"'} style="width:100%;text-align:left;${locked?'background:#f1efe6;color:#555':''}"></label>`;
  p.innerHTML=`<p style="font-size:15px;margin:0 0 6px"><b id="syPanelStatus">${ic} ${esc(tx)}</b></p>
  <p style="font-size:12px;color:#555;margin:0 0 6px">المشروع: ${FB_CFG?esc(FB_CFG.projectId):'غير مُعدّ — التطبيق يعمل محليًا بدون مزامنة'}${SY.persist?' — التخزين المحلي للسحابة غير متاح في هذه النافذة ('+esc(SY.persist)+')، وتبقى بياناتك محفوظة على الجهاز.':''}</p>
  ${SY.st==='auth'?'<p style="font-size:13px;color:#b33a2e">رفضت السحابة الوصول. إن كانت قواعد Firestore تشترط تسجيل الدخول فسجّل دخول حساب السحابة. وإن كانت القواعد منتهية الصلاحية فجدّدها من لوحة Firebase.</p>':''}
  <p style="font-size:12px;color:#555;margin:6px 0">أنشئ مشروعًا في Firebase وفعّل Firestore وAuthentication (بريد/كلمة مرور) ثم انسخ بيانات تطبيق الويب هنا. اتركها فارغة للعمل محليًا بدون مزامنة. هذه المفاتيح تُحفظ على هذا الجهاز فقط ولا تظهر لغير المدير.</p>
+ ${locked?'<p style="font-size:12px;color:#087348;margin:4px 0">🔒 الخانات مقفلة لحمايتها من التغيير بالخطأ — اضغط «✏️ تعديل المفاتيح» لفتحها.</p>':'<p style="font-size:12px;color:#555;margin:4px 0">💡 الصق كود <b>firebaseConfig</b> كاملًا (أو 6 أسطر متتالية) في أي خانة وسيُوزَّع تلقائيًا على الخانات الست.</p>'}
  ${fld('fbKey','1. مفتاح API — apiKey',cf.apiKey)}${fld('fbDom','2. نطاق المصادقة — authDomain',cf.authDomain)}${fld('fbProj','3. معرّف المشروع — projectId',cf.projectId)}${fld('fbBkt','4. مساحة التخزين — storageBucket',cf.storageBucket)}${fld('fbSnd','5. معرّف المرسل — messagingSenderId',cf.messagingSenderId)}${fld('fbApp','6. معرّف التطبيق — appId',cf.appId)}
- <div class="actions" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn gold" onclick="syCfgSave()">💾 حفظ المفاتيح والاتصال</button>
+ <div class="actions" style="margin-top:12px;flex-wrap:wrap;gap:8px">${locked?'<button class="btn gold" onclick="syEditKeys(true)">✏️ تعديل المفاتيح</button>':'<button class="btn gold" onclick="syCfgSave()">💾 حفظ المفاتيح والاتصال</button><button class="btn light" onclick="syPasteBtn()">📋 لصق من الحافظة</button>'+(FB_CFG?'<button class="btn light" onclick="syEditKeys(false)">إلغاء التعديل</button>':'')}
  ${FB_CFG?`<button class="btn light" onclick="syLogin()">🔑 تسجيل دخول السحابة</button><button class="btn light" onclick="syLogout()">🚪 تسجيل خروج السحابة</button><button class="btn" onclick="syncNow()">🔄 مزامنة فورية الآن</button><button class="btn light" onclick="syToggle()">${syOff()?'▶️ تشغيل':'⏸️ إيقاف'} المزامنة على هذا الجهاز</button><button class="btn danger" onclick="syCfgClear()">🗑️ مسح إعدادات السحابة</button>`:''}</div>`;
 }
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='accSync'&&e.target.open)syPanel(true)},true);
-function syCfgSave(){
+async function syCfgSave(){
  const g=id=>($(id).value||'').trim(),o={apiKey:g('fbKey'),authDomain:g('fbDom'),projectId:g('fbProj'),storageBucket:g('fbBkt'),messagingSenderId:g('fbSnd'),appId:g('fbApp')};
  if(!o.apiKey||!o.projectId||!o.appId){aAlert('أدخل apiKey وprojectId وappId على الأقل');return}
+ if(FB_CFG&&!await aConfirm('⚠️ تغيير مفاتيح الاتصال بالسحابة (المشروع الحالي: '+FB_CFG.projectId+(FB_CFG.projectId!==o.projectId?' ← الجديد: '+o.projectId+'. سيُعاد ربط الجهاز بمشروع مختلف':'')+')؟\nسيُعاد تشغيل التطبيق.','حفظ وإعادة التشغيل'))return;
  if(!o.authDomain)o.authDomain=o.projectId+'.firebaseapp.com';if(!o.storageBucket)o.storageBucket=o.projectId+'.firebasestorage.app';
  try{if(!FB_CFG||FB_CFG.projectId!==o.projectId)localStorage.removeItem(SH_KEY);localStorage.setItem('sn_fb_cfg',JSON.stringify(o));localStorage.removeItem('bahi_sync_off')}catch(e){}
  toast('تم الحفظ — جاري إعادة التشغيل');setTimeout(()=>location.reload(),600);
 }
 async function syCfgClear(){
- if(!await aConfirm('إزالة بيانات المزامنة والعمل محليًا؟ تبقى بياناتك محفوظة على الجهاز.','إزالة'))return;
+ if(!await aConfirm('⚠️ تحذير: سيتم مسح إعدادات السحابة'+(FB_CFG?' (المشروع: '+FB_CFG.projectId+')':'')+' من هذا الجهاز وإيقاف المزامنة والعمل محليًا.\nتبقى بياناتك محفوظة على الجهاز، لكن ستحتاج إلى إدخال المفاتيح الست من جديد لإعادة الربط. هل أنت متأكد؟','نعم، امسح الإعدادات'))return;
  try{localStorage.removeItem('sn_fb_cfg');localStorage.removeItem(SH_KEY)}catch(e){}location.reload();
 }
 async function syLogin(){
@@ -3573,6 +3608,28 @@ try{
  if(x)startSession(x);
 }catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+const APP_VER='v34';
+var appReload=function(){location.replace(location.pathname+'?u='+Date.now())};
+async function verInfo(){
+ const a=$('appVer');if(!a)return;a.textContent=APP_VER;
+ const c=$('appVerCache');if(!c)return;
+ try{
+  if(!window.caches){c.textContent='';return}
+  const ks=(await caches.keys()).filter(k=>/^smart-nursery-v\d+$/.test(k));
+  c.textContent=ks.length?'نسخة الكاش النشطة: '+ks[0].replace('smart-nursery-','')+(ks[0].endsWith('-'+APP_VER)?' ✅':' ⚠️ مختلفة — اضغط «تحديث التطبيق»'):'';
+ }catch(e){c.textContent=''}
+}
+async function appUpdate(){
+ if(!await aConfirm('سيتم مسح نسخة التطبيق المخزَّنة وإعادة تحميل أحدث نسخة من الخادم. بياناتك المحلية ومفاتيح المزامنة لن تتأثر. المتابعة؟','تحديث'))return;
+ try{
+  const regs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];
+  for(const r of regs)await r.unregister();
+  if(window.caches){for(const k of await caches.keys())if(k!=='bahi-sdk')await caches.delete(k)}
+ }catch(e){}
+ toast('جاري التحديث…');setTimeout(appReload,300);
+}
+if(/[?&]u=\d+/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+verInfo();setTimeout(verInfo,2500);
 if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 </script>
