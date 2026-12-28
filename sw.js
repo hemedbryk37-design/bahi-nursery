@@ -1,5 +1,5 @@
 /* إدارة الحضانات ورياض الأطفال — Service Worker (Cache-First كامل، يعمل بدون إنترنت) */
-const V='smart-nursery-v38',C=V,SDKC='bahi-sdk';
+const V='smart-nursery-v40',C=V,SDKC='bahi-sdk';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 const abs=u=>new URL(u,self.registration.scope).href;
 const OFFLINE_HTML='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة الحضانات</title><body style="font-family:Tahoma,sans-serif;text-align:center;padding:40px 20px;background:#f5f3eb;color:#075c3a"><h2>التطبيق لم يُخزَّن على الجهاز بعد</h2><p>افتحه مرة واحدة والإنترنت متصل ليُحفَظ كاملًا، وبعدها يعمل دائمًا بدون اتصال.</p><button onclick="location.reload()" style="padding:10px 22px;border:0;border-radius:10px;background:#075c3a;color:#fff;font-size:16px">إعادة المحاولة</button></body></html>';
