@@ -3332,9 +3332,10 @@ function syState(){
 }
 function syUI(){const b=$('syncBtn');if(!b)return;const[ic,tx]=syState();b.firstChild.nodeValue=ic+' ';$('syncTxt').textContent=tx;b.title=tx;$('syncNow').classList.toggle('spin',ic==='🔄');const ps=$('syPanelStatus');if(ps)ps.textContent=ic+' '+tx}
 function syErr(e){const c=e&&e.code||String(e&&e.message||e);SY.err=c;if(/permission|unauth/i.test(c))SY.st='auth';syUI()}
-function syRetrySoon(){clearTimeout(SY.rr);SY.rr=setTimeout(()=>{if(syOff())return;if(!SY.loaded)syBoot();else if(!SY.ready)syStart()},15000)}
+function syRetrySoon(){clearTimeout(SY.rr);SY.rr=setTimeout(()=>{if(syOff()||!navigator.onLine)return;if(!SY.loaded)syBoot();else if(!SY.ready)syStart()},15000)}
 async function syBoot(){
  if(syOff()){syUI();return}
+ if(!navigator.onLine){syUI();return}
  if(SY.loaded){return syStart()}
  try{
   const[A,Fm,AU]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore.js'),import(SDK+'firebase-auth.js')]);
@@ -3517,6 +3518,7 @@ async function syPush(){
 }
 async function syncNow(){
  if(syOff()){toast('المزامنة متوقفة على هذا الجهاز');return}
+ if(!navigator.onLine){toast('لا يوجد اتصال الآن — تعمل على بياناتك المحلية وستتم المزامنة تلقائيًا عند عودة الشبكة');return}
  try{
   if(!SY.loaded){await syBoot()}
   else if(!SY.ready){await syStart()}
@@ -3629,7 +3631,7 @@ try{
  if(x)startSession(x);
 }catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const APP_VER='v35';
+const APP_VER='v36';
 var appReload=function(){location.replace(location.pathname+'?u='+Date.now())};
 async function verInfo(){
  const a=$('appVer');if(!a)return;a.textContent=APP_VER;
@@ -3651,7 +3653,8 @@ async function appUpdate(){
 }
 if(/[?&]u=\d+/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 verInfo();setTimeout(verInfo,2500);
-if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 
 </script>
 <script>
