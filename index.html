@@ -27,13 +27,17 @@ input[type="date"],input[type="month"],input[type="datetime-local"]{direction:rt
 input[type="date"]::-webkit-datetime-edit,input[type="month"]::-webkit-datetime-edit,input[type="datetime-local"]::-webkit-datetime-edit{direction:rtl;unicode-bidi:isolate;text-align:right}
 input[type="date"]::-webkit-datetime-edit-fields-wrapper,input[type="month"]::-webkit-datetime-edit-fields-wrapper,input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper{direction:rtl;unicode-bidi:isolate}
 input[type="date"]::-webkit-datetime-edit-text,input[type="month"]::-webkit-datetime-edit-text{unicode-bidi:isolate;padding:0 2px}
-/* حقول التاريخ: اتجاه سليم + إخفاء نص المتصفح المعكوس عند الخلو واستبداله بنص عربي واضح */
-input[type="date"]::-webkit-datetime-edit,input[type="date"]::-webkit-datetime-edit-fields-wrapper,input[type="date"]::-webkit-datetime-edit-text,input[type="date"]::-webkit-datetime-edit-month-field,input[type="date"]::-webkit-datetime-edit-day-field,input[type="date"]::-webkit-datetime-edit-year-field,input[type="month"]::-webkit-datetime-edit,input[type="month"]::-webkit-datetime-edit-fields-wrapper,input[type="month"]::-webkit-datetime-edit-text,input[type="month"]::-webkit-datetime-edit-month-field,input[type="month"]::-webkit-datetime-edit-day-field,input[type="month"]::-webkit-datetime-edit-year-field{direction:rtl;unicode-bidi:plaintext}
+/* حقول التاريخ/الشهر: غلاف + طبقة نص عربي فوق الحقل، ونص المتصفح الأصلي مخفي تمامًا حتى مع التركيز */
+.dw{display:block;position:relative}
+.dw>input{margin-top:0!important;caret-color:transparent;cursor:pointer}
+.dov{position:absolute;top:0;bottom:0;right:0;left:0;display:flex;align-items:center;padding:0 12px 0 42px;direction:rtl;pointer-events:none;color:#222;font:inherit;overflow:hidden;white-space:nowrap}
+.dov span{unicode-bidi:isolate;direction:ltr}
+.dov.ph{color:#8a8a8a}.dov.ph span{direction:rtl}
 @supports selector(::-webkit-datetime-edit){
-input[type="date"].dempty:not(:focus)::-webkit-datetime-edit,input[type="date"].dempty:not(:focus)::-webkit-datetime-edit-fields-wrapper,input[type="date"].dempty:not(:focus)::-webkit-datetime-edit-text,input[type="date"].dempty:not(:focus)::-webkit-datetime-edit-month-field,input[type="date"].dempty:not(:focus)::-webkit-datetime-edit-day-field,input[type="date"].dempty:not(:focus)::-webkit-datetime-edit-year-field,input[type="month"].dempty:not(:focus)::-webkit-datetime-edit,input[type="month"].dempty:not(:focus)::-webkit-datetime-edit-fields-wrapper,input[type="month"].dempty:not(:focus)::-webkit-datetime-edit-text,input[type="month"].dempty:not(:focus)::-webkit-datetime-edit-month-field,input[type="month"].dempty:not(:focus)::-webkit-datetime-edit-day-field,input[type="month"].dempty:not(:focus)::-webkit-datetime-edit-year-field{color:transparent!important;-webkit-text-fill-color:transparent!important}
-input[type="date"].dempty:not(:focus){background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27150%27 height=%2724%27 viewBox=%270 0 150 24%27%3E%3Ctext x=%27148%27 y=%2717%27 text-anchor=%27end%27 direction=%27rtl%27 font-family=%27Tahoma%2CArial%2Csans-serif%27 font-size=%2714%27 fill=%27%238a8a8a%27%3E%D9%8A%D9%88%D9%85 / %D8%B4%D9%87%D8%B1 / %D8%B3%D9%86%D8%A9%3C/text%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:150px 24px!important}
-input[type="month"].dempty:not(:focus){background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%2724%27 viewBox=%270 0 100 24%27%3E%3Ctext x=%2798%27 y=%2717%27 text-anchor=%27end%27 direction=%27rtl%27 font-family=%27Tahoma%2CArial%2Csans-serif%27 font-size=%2714%27 fill=%27%238a8a8a%27%3E%D8%B4%D9%87%D8%B1 / %D8%B3%D9%86%D8%A9%3C/text%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:100px 24px!important}
+.dw>input::-webkit-datetime-edit,.dw>input::-webkit-datetime-edit-fields-wrapper,.dw>input::-webkit-datetime-edit-text,.dw>input::-webkit-datetime-edit-month-field,.dw>input::-webkit-datetime-edit-day-field,.dw>input::-webkit-datetime-edit-year-field,.dw>input::-webkit-datetime-edit-month-field:focus,.dw>input::-webkit-datetime-edit-day-field:focus,.dw>input::-webkit-datetime-edit-year-field:focus,.dw>input::-webkit-datetime-edit-text:focus,.dw>input::-webkit-datetime-edit-fields-wrapper:focus,.dw>input::-webkit-datetime-edit:focus{color:transparent!important;-webkit-text-fill-color:transparent!important;background:transparent!important;outline:none!important}
 }
+@media print{.dov{color:#000}}
+
 #licLock{position:fixed;inset:0;z-index:3000;background:linear-gradient(160deg,#075c3a,#0b7a4d);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
 #licLock.on{display:flex}
 .licbox{background:#fff;border-radius:18px;padding:20px;max-width:470px;width:100%;box-shadow:0 10px 40px #0006}
@@ -3673,7 +3677,7 @@ try{
  if(x)startSession(x);
 }catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const APP_VER='v40';
+const APP_VER='v41';
 var appReload=function(){location.replace(location.pathname+'?u='+Date.now())};
 async function verInfo(){
  const a=$('appVer');if(!a)return;a.textContent=APP_VER;
@@ -3794,15 +3798,38 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 (function(){const Q='input:not([autocomplete]),textarea:not([autocomplete]),select:not([autocomplete])',fix=r=>{if(r.querySelectorAll)r.querySelectorAll(Q).forEach(i=>i.setAttribute('autocomplete','off'))};fix(document);new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches&&n.matches(Q))n.setAttribute('autocomplete','off');fix(n)}}))).observe(document.documentElement,{childList:true,subtree:true})})();
 </script>
 <script>
-/* إصلاح عرض حقول التاريخ الفارغة: وسم .dempty عند عدم وجود قيمة (يشمل التعيين البرمجي والعناصر المضافة ديناميكيًا) */
+/* حقول التاريخ/الشهر: غلاف + طبقة عربية (يوم / شهر / سنة ← YYYY/MM/DD) مع إخفاء نص المتصفح الأصلي */
 (function(){
- const isD=e=>e&&e.tagName==='INPUT'&&(e.type==='date'||e.type==='month'),sync=e=>{if(isD(e))e.classList.toggle('dempty',!e.value)};
+ let ok=false;try{ok=!!(window.CSS&&CSS.supports&&CSS.supports('selector(::-webkit-datetime-edit)'))}catch(e){}
+ const isD=e=>e&&e.tagName==='INPUT'&&(e.type==='date'||e.type==='month');
+ function upd(inp){
+  const w=inp.parentElement;if(!w||!w.classList||!w.classList.contains('dw'))return;
+  const o=w.querySelector('.dov');if(!o)return;const sp=o.firstChild,v=inp.value;
+  if(!v){o.className='dov ph';sp.textContent=inp.type==='month'?'شهر / سنة':'يوم / شهر / سنة'}
+  else{o.className='dov';sp.textContent=v.split('-').join('/')}
+ }
+ function wrap(inp){
+  if(!ok||inp.dataset.dw)return;
+  const cs=getComputedStyle(inp),w=document.createElement('span');w.className='dw';w.style.marginTop=cs.marginTop;
+  if(inp.style.maxWidth){w.style.maxWidth=inp.style.maxWidth;inp.style.maxWidth=''}
+  if(inp.style.width){w.style.width=inp.style.width;inp.style.width=''}
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.dataset.dw='1';inp.classList.add('dw-in');
+  const o=document.createElement('span');o.className='dov';o.setAttribute('aria-hidden','true');o.appendChild(document.createElement('span'));w.appendChild(o);upd(inp);
+ }
  try{const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
-  Object.defineProperty(HTMLInputElement.prototype,'value',{get:d.get,set:function(v){d.set.call(this,v);sync(this)},configurable:true,enumerable:d.enumerable})}catch(e){}
- const all=r=>{if(isD(r))sync(r);if(r.querySelectorAll)r.querySelectorAll('input[type="date"],input[type="month"]').forEach(sync)};
- ['input','change','blur'].forEach(t=>document.addEventListener(t,e=>sync(e.target),true));
+  Object.defineProperty(HTMLInputElement.prototype,'value',{get:d.get,set:function(v){d.set.call(this,v);if(isD(this))upd(this)},configurable:true,enumerable:d.enumerable})}catch(e){}
+ const all=r=>{if(isD(r))wrap(r);if(r.querySelectorAll)r.querySelectorAll('input[type="date"],input[type="month"]').forEach(wrap)};
+ ['input','change','blur'].forEach(t=>document.addEventListener(t,e=>{if(isD(e.target))upd(e.target)},true));
+ document.addEventListener('click',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('dw-in')&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)){try{t.showPicker()}catch(_){}}},true);
+ document.addEventListener('keydown',e=>{
+  const t=e.target;if(!t||!t.classList||!t.classList.contains('dw-in'))return;
+  if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey||e.key==='Escape'||/^F\d+$/.test(e.key))return;
+  if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));return}
+  if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();try{t.showPicker()}catch(_){}return}
+  e.preventDefault();
+ },true);
  all(document);
- new MutationObserver(m=>m.forEach(x=>{x.addedNodes.forEach(n=>{if(n.nodeType===1)all(n)});if(x.type==='attributes')sync(x.target)})).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['value','type']});
+ new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType===1)all(n)}))).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 </body>
