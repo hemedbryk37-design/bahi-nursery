@@ -23,6 +23,11 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .hb small{background:#075c3a;color:#fff;border-radius:10px;padding:0 6px;font-size:11px;min-width:16px;text-align:center}.hb small:empty{display:none}
 .hb:disabled{opacity:.4;cursor:default}
 .hbhide{display:none!important}
+#updBar{position:fixed;top:0;left:0;right:0;z-index:1000;background:linear-gradient(90deg,#075c3a,#0b7a4d);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;box-shadow:0 2px 10px #0004;text-align:center}
+#updBar.on{display:flex}
+#updBar button{border:0;border-radius:16px;padding:5px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+#updBar .u1{background:#f4c542;color:#3d2e00;font-weight:bold}#updBar .u2{background:#ffffff2e;color:#fff}
+@media print{#updBar{display:none!important}}
 .acc{background:#fff;border:1px solid #e4dfd0;border-radius:14px;margin:0 0 10px;overflow:hidden}
 .acc>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:bold;font-size:16px;display:flex;justify-content:space-between;align-items:center;color:#075c3a;user-select:none}
 .acc>summary::-webkit-details-marker{display:none}
@@ -154,6 +159,7 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 </style>
 </head>
 <body>
+<div id="updBar" class="noprint" role="status"><span>✨ يتوفر تحديث جديد للتطبيق!</span><button class="u1" onclick="updNow()">🔄 تحديث الآن</button><button class="u2" onclick="updLater()">لاحقاً</button></div>
 
 <div id="login" class="login">
  <div class="loginbox">
@@ -875,9 +881,14 @@ function doLogin(){
 }
 function startSession(x){
  cur=x;$('login').style.display='none';buildNav();histReset();
+ let after=null;try{after=JSON.parse(sessionStorage.getItem('sn_after_update')||'null');sessionStorage.removeItem('sn_after_update')}catch(e){}
+ if(after&&!(Date.now()-after.t<600000))after=null;
+ if(after&&after.page)curPage=after.page;
  const first=can(curPage)?curPage:'home';
  show(first,{first:true});
+ if(after)setTimeout(()=>{if(after.verCard&&first==='settings'){const d=$('verCard');if(d){const dt=$('accSync');d.scrollIntoView({behavior:'smooth',block:'center'})}}toastOk('✅ تم التحديث بنجاح إلى الإصدار الجديد!')},350);
 }
+function toastOk(m){const t=$('toast');toast(m);t.style.background='#087348';clearTimeout(toast.t);toast.t=setTimeout(()=>{t.style.display='none';t.style.background=''},4500)}
 function logout(){try{localStorage.removeItem(USERKEY)}catch(e){}cur=null;histReset();syPanelClear();navStack.length=0;updateBackBtn();$('login').style.display='flex';closeSide();updateHint()}
 function updateHint(){
  const a=db.users.find(u=>u.u==='admin');
@@ -3631,7 +3642,7 @@ try{
  if(x)startSession(x);
 }catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const APP_VER='v36';
+const APP_VER='v37';
 var appReload=function(){location.replace(location.pathname+'?u='+Date.now())};
 async function verInfo(){
  const a=$('appVer');if(!a)return;a.textContent=APP_VER;
@@ -3649,11 +3660,30 @@ async function appUpdate(){
   for(const r of regs)await r.unregister();
   if(window.caches){for(const k of await caches.keys())if(k!=='bahi-sdk')await caches.delete(k)}
  }catch(e){}
- toast('جاري التحديث…');setTimeout(appReload,300);
+ saveAfterUpdate();toast('جاري التحديث…');setTimeout(appReload,300);
 }
 if(/[?&]u=\d+/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 verInfo();setTimeout(verInfo,2500);
-if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
+var UPD_REQ=false,SWREG=null;
+function saveAfterUpdate(){try{sessionStorage.setItem('sn_after_update',JSON.stringify({page:curPage,verCard:curPage==='settings',t:Date.now()}))}catch(e){}}
+function updBar(on){const b=$('updBar');if(b)b.classList.toggle('on',!!on)}
+function offerUpdate(){try{if(sessionStorage.getItem('sn_upd_later'))return}catch(e){}updBar(true)}
+function updLater(){updBar(false);try{sessionStorage.setItem('sn_upd_later','1')}catch(e){}}
+function updNow(){
+ UPD_REQ=true;saveAfterUpdate();updBar(false);toast('جاري التحديث…');
+ const w=SWREG&&SWREG.waiting;
+ if(w){w.postMessage({type:'SKIP_WAITING'});setTimeout(()=>{if(UPD_REQ)appReload()},4000)}else appReload();
+}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(UPD_REQ)appReload()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  SWREG=reg;
+  if(reg.waiting&&navigator.serviceWorker.controller)offerUpdate();
+  reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)offerUpdate()})});
+  const chk=()=>{if(navigator.onLine)reg.update().catch(()=>{})};
+  setInterval(chk,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});window.addEventListener('online',chk);chk();
+ }).catch(()=>{});
+}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 
 </script>

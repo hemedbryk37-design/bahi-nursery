@@ -1,5 +1,5 @@
 /* إدارة الحضانات ورياض الأطفال — Service Worker (Cache-First كامل، يعمل بدون إنترنت) */
-const V='smart-nursery-v36',C=V,SDKC='bahi-sdk';
+const V='smart-nursery-v37',C=V,SDKC='bahi-sdk';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 const abs=u=>new URL(u,self.registration.scope).href;
 const OFFLINE_HTML='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة الحضانات</title><body style="font-family:Tahoma,sans-serif;text-align:center;padding:40px 20px;background:#f5f3eb;color:#075c3a"><h2>التطبيق لم يُخزَّن على الجهاز بعد</h2><p>افتحه مرة واحدة والإنترنت متصل ليُحفَظ كاملًا، وبعدها يعمل دائمًا بدون اتصال.</p><button onclick="location.reload()" style="padding:10px 22px;border:0;border-radius:10px;background:#075c3a;color:#fff;font-size:16px">إعادة المحاولة</button></body></html>';
@@ -14,8 +14,10 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
    await c.put(abs(u),r);
   }));
  }catch(err){await caches.delete(C);throw err}
- await self.skipWaiting();
 })()));
+
+/* لا skipWaiting تلقائي: ينتظر الإصدار الجديد حتى يضغط المستخدم «تحديث الآن» (رسالة SKIP_WAITING) أو يُغلق التطبيق */
+self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});
 
 /* التفعيل: لا يصل إليه إلا إصدار اكتمل تخزينه؛ عندها فقط تُحذف كاشات الإصدارات القديمة */
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
