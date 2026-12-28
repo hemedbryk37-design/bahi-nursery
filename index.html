@@ -23,6 +23,15 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .hb small{background:#075c3a;color:#fff;border-radius:10px;padding:0 6px;font-size:11px;min-width:16px;text-align:center}.hb small:empty{display:none}
 .hb:disabled{opacity:.4;cursor:default}
 .hbhide{display:none!important}
+#licLock{position:fixed;inset:0;z-index:3000;background:linear-gradient(160deg,#075c3a,#0b7a4d);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#licLock.on{display:flex}
+.licbox{background:#fff;border-radius:18px;padding:20px;max-width:470px;width:100%;box-shadow:0 10px 40px #0006}
+.licbox h2{margin:0 0 6px;color:#075c3a;text-align:center}
+.licbox label{display:block;font-weight:bold;font-size:13px;margin:12px 0 4px}
+.licbox input,.licbox textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-family:inherit;font-size:15px;box-sizing:border-box}
+.licbox .did{direction:ltr;text-align:center;font-family:monospace;font-size:17px;letter-spacing:1px;background:#f1efe6;border-radius:10px;padding:10px;user-select:all}
+#licMsg{margin:10px 0 0;font-size:13px;min-height:18px;color:#b33a2e}
+@media print{#licLock{display:none!important}}
 #updBar{position:fixed;top:0;left:0;right:0;z-index:1000;background:linear-gradient(90deg,#075c3a,#0b7a4d);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;box-shadow:0 2px 10px #0004;text-align:center}
 #updBar.on{display:flex}
 #updBar button{border:0;border-radius:16px;padding:5px 14px;font-size:13px;cursor:pointer;font-family:inherit}
@@ -160,6 +169,16 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 </head>
 <body>
 <div id="updBar" class="noprint" role="status"><span>✨ يتوفر تحديث جديد للتطبيق!</span><button class="u1" onclick="updNow()">🔄 تحديث الآن</button><button class="u2" onclick="updLater()">لاحقاً</button></div>
+<div id="licLock" class="noprint"><div class="licbox">
+ <h2>🔐 تفعيل النسخة المرخّصة</h2>
+ <div id="licNote" style="text-align:center;font-size:13px;color:#555;margin-bottom:4px">هذه النسخة مرخّصة. أدخل اسم الحضانة وأرسل بيانات التفعيل للحصول على كود التفعيل الخاص بجهازك.</div>
+ <label>اسم الحضانة أو الروضة</label><input id="licName" placeholder="مثال: روضة النور" autocomplete="off">
+ <label>بصمة الجهاز (Device ID)</label><div class="did" id="licDev">—</div>
+ <div class="actions" style="margin:8px 0;flex-wrap:wrap;gap:8px"><button class="btn gold" onclick="licCopy()">📋 نسخ بيانات التفعيل</button><button class="btn light" onclick="licWA()">💬 إرسال عبر واتساب</button></div>
+ <label>كود التفعيل</label><textarea id="licCode" rows="4" dir="ltr" placeholder="الصق كود التفعيل هنا" autocomplete="off" style="font-family:monospace;font-size:13px"></textarea>
+ <div class="actions" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button class="btn" onclick="licActivate()" id="licGo">✅ تفعيل</button><button class="btn light" id="licRestore" style="display:none" onclick="licRestoreName()">↩️ استرجاع الاسم المرخّص</button></div>
+ <div id="licMsg"></div>
+</div></div>
 
 <div id="login" class="login">
  <div class="loginbox">
@@ -2018,6 +2037,7 @@ async function wipeAll(){
 
 /* ---------- العرض العام ---------- */
 function refresh(){
+ if(LIC_OK&&LIC&&licNorm(db.settings.name)!==licNorm(LIC.name)){LIC_OK=false;licShow(true,'name',db.settings.name)}
  db.children.sort(kidSort);
  const s=db.settings;
  LOGO=s.logo||DEF_LOGO;document.querySelectorAll('img.logo-img').forEach(i=>{if(i.getAttribute('src')!==LOGO)i.src=LOGO});
@@ -3642,7 +3662,7 @@ try{
  if(x)startSession(x);
 }catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const APP_VER='v37';
+const APP_VER='v38';
 var appReload=function(){location.replace(location.pathname+'?u='+Date.now())};
 async function verInfo(){
  const a=$('appVer');if(!a)return;a.textContent=APP_VER;
@@ -3664,6 +3684,78 @@ async function appUpdate(){
 }
 if(/[?&]u=\d+/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 verInfo();setTimeout(verInfo,2500);
+/* ---------- قفل التفعيل (Activation Lock) — توقيع ECDSA P-256 + SHA-256؛ المفتاح الخاص لا يوجد في التطبيق إطلاقًا ---------- */
+const LIC_PUB={"kty":"EC","crv":"P-256","x":"RIxE0awQw7iD_yQyeO_pK_uZMlvR-ZCAhFlVQTDKpvQ","y":"9BU5BT4VtejaFdXAx2fg-iN3ez0_2_nRsF_KYJ0veRQ"};
+var LIC_OK=false,LIC=null;
+const licNorm=n=>String(n||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+const licFmt=d=>d.match(/.{4}/g).join('-');
+const LIC_A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function licB32d(t){t=String(t||'').toUpperCase().replace(/[^A-Z2-7]/g,'');let b='';for(const ch of t)b+=LIC_A.indexOf(ch).toString(2).padStart(5,'0');const o=[];for(let i=0;i+8<=b.length;i+=8)o.push(parseInt(b.slice(i,i+8),2));return new Uint8Array(o)}
+function licDevId(){
+ let d=null;try{d=localStorage.getItem('sn_device_id')}catch(e){}
+ if(!d||!/^[0-9A-F]{20}$/.test(d)){const a=crypto.getRandomValues(new Uint8Array(10));d=[...a].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();try{localStorage.setItem('sn_device_id',d)}catch(e){}}
+ return d;
+}
+async function licVerify(name,did,code){
+ try{
+  const sig=licB32d(code);if(sig.length!==64)return false;
+  const key=await crypto.subtle.importKey('jwk',LIC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,sig,new TextEncoder().encode('SN1|'+licNorm(name)+'|'+did));
+ }catch(e){return false}
+}
+/* الإعفاء التلقائي: يُقرَّر مرة واحدة عند أول تشغيل بعد التحديث ثم يُثبَّت */
+function licLegacy(){
+ try{
+  const f=localStorage.getItem('sn_lic_legacy');if(f!==null)return f==='1';
+  let leg=(localStorage.getItem(KEY)||'').includes('بهي الدين');
+  try{const c=JSON.parse(localStorage.getItem('sn_fb_cfg')||'null');if(c&&c.projectId==='bahi-nursery')leg=true}catch(e){}
+  localStorage.setItem('sn_lic_legacy',leg?'1':'0');return leg;
+ }catch(e){return false}
+}
+function licMsg(t){const m=$('licMsg');if(m)m.textContent=t||''}
+function licShow(on,reason,name){
+ const L=$('licLock');if(!L)return;L.classList.toggle('on',!!on);if(!on)return;
+ let did='';try{did=licDevId()}catch(e){}
+ $('licDev').textContent=did?licFmt(did):'—';
+ const note={chk:'جارٍ التحقق من الترخيص…',new:'هذه النسخة مرخّصة. أدخل اسم الحضانة وأرسل بيانات التفعيل للحصول على كود التفعيل الخاص بجهازك.',bad:'الترخيص المحفوظ غير صالح لهذا الجهاز. أدخل كود تفعيل جديدًا.',name:'تغيّر اسم الحضانة، فيلزم كود تفعيل جديد لهذا الاسم — أو استرجع الاسم المرخّص.'}[reason||'new'];
+ $('licNote').textContent=note;
+ if(reason==='name'||reason==='bad')$('licName').value=name||'';else if(reason==='new'&&!$('licName').value)$('licName').value='';
+ $('licRestore').style.display=(reason==='name'&&LIC)?'':'none';
+ $('licGo').disabled=reason==='chk';
+ licMsg('');
+}
+async function licBoot(){
+ if(licLegacy()){LIC_OK=true;return}
+ licShow(true,'chk');
+ let L=null;try{L=JSON.parse(localStorage.getItem('sn_license')||'null')}catch(e){}
+ let did='';try{did=licDevId()}catch(e){}
+ if(L&&L.d===did&&await licVerify(L.name,did,L.code)){
+  LIC=L;
+  if(licNorm(db.settings.name)===licNorm(L.name)){LIC_OK=true;licShow(false);return}
+  LIC_OK=false;licShow(true,'name',db.settings.name);return;
+ }
+ licShow(true,L?'bad':'new',L?db.settings.name:'');
+}
+async function licActivate(){
+ const name=($('licName').value||'').trim().replace(/\s+/g,' '),code=($('licCode').value||'').trim();
+ if(!name){licMsg('اكتب اسم الحضانة أو الروضة');return}
+ if(!code){licMsg('الصق كود التفعيل');return}
+ if(!window.crypto||!crypto.subtle){licMsg('تعذّر التحقق في هذا المتصفح — افتح التطبيق عبر رابطه الآمن (HTTPS)');return}
+ const did=licDevId();
+ if(!await licVerify(name,did,code)){licMsg('كود التفعيل غير صحيح لهذا الاسم ولهذا الجهاز');return}
+ LIC={name,d:did,code};try{localStorage.setItem('sn_license',JSON.stringify(LIC))}catch(e){}
+ LIC_OK=true;db.settings.name=name;save();licShow(false);$('licCode').value='';toastOk('✅ تم تفعيل النسخة بنجاح');
+}
+function licRestoreName(){if(!LIC)return;db.settings.name=LIC.name;LIC_OK=true;save();licShow(false)}
+function licCopyText(){return 'طلب تفعيل — إدارة الحضانات ورياض الأطفال\nاسم الحضانة: '+($('licName').value||'').trim()+'\nبصمة الجهاز: '+licFmt(licDevId())+'\nالإصدار: '+APP_VER}
+async function licCopy(){
+ if(!($('licName').value||'').trim()){licMsg('اكتب اسم الحضانة أولًا ثم انسخ البيانات');return}
+ const t=licCopyText();
+ try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e2){}a.remove()}
+ toast('تم نسخ بيانات التفعيل — أرسلها على واتساب');
+}
+function licWA(){if(!($('licName').value||'').trim()){licMsg('اكتب اسم الحضانة أولًا');return}window.open('https://wa.me/?text='+encodeURIComponent(licCopyText()),'_blank')}
+licBoot();
 var UPD_REQ=false,SWREG=null;
 function saveAfterUpdate(){try{sessionStorage.setItem('sn_after_update',JSON.stringify({page:curPage,verCard:curPage==='settings',t:Date.now()}))}catch(e){}}
 function updBar(on){const b=$('updBar');if(b)b.classList.toggle('on',!!on)}
