@@ -141,6 +141,28 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 @media(max-width:850px){.tw{overflow:auto;max-height:78vh}}
 .tt-page{page:tt;padding:6mm 8mm;break-after:page;page-break-after:always;box-sizing:border-box}.tt-page:last-child{break-after:auto;page-break-after:auto}
 @page tt{size:A4 landscape;margin:5mm}
+/* ---------- شهادة التقدير ---------- */
+@page cert{size:A4 landscape;margin:0}
+.cert-page{page:cert;width:297mm;height:209mm;box-sizing:border-box;padding:7mm;background:#fff;font-family:Tahoma,Arial,sans-serif;color:#222;position:relative;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+.cert-f1{height:100%;box-sizing:border-box;border:2.2mm solid #b18116;padding:1.6mm;border-radius:3mm}
+.cert-f2{height:100%;box-sizing:border-box;border:.5mm solid #075c3a;border-radius:2mm;padding:6mm 12mm 5mm;display:flex;flex-direction:column;position:relative;background:radial-gradient(circle at 50% 40%,#fffdf5,#fff 70%)}
+.cert-f2:before,.cert-f2:after{content:"❖";position:absolute;color:#b18116;font-size:7mm;top:2mm}.cert-f2:before{right:3mm}.cert-f2:after{left:3mm}
+.cert-head{display:flex;align-items:center;gap:6mm}
+.cert-head .cert-logo{width:26mm;height:26mm;border-radius:50%;object-fit:cover;border:.7mm solid #b18116;background:#fff;flex:none}
+.cert-head .cert-nm{flex:1;text-align:center;color:#075c3a;font-size:8.5mm;font-weight:bold;line-height:1.3}
+.cert-head .cert-nm small{display:block;font-size:4mm;color:#666;font-weight:normal;margin-top:1mm}
+.cert-head .cert-sp{width:26mm;flex:none}
+.cert-title{text-align:center;color:#b18116;font-size:15mm;font-weight:bold;margin:5mm 0 1mm;letter-spacing:.5mm}
+.cert-rule{height:.6mm;width:90mm;margin:0 auto 5mm;background:linear-gradient(90deg,transparent,#b18116,transparent)}
+.cert-to{text-align:center;font-size:5.5mm;color:#444}
+.cert-name{text-align:center;font-size:13mm;font-weight:bold;color:#075c3a;margin:2mm auto 1mm;border-bottom:.5mm dotted #b18116;padding:0 10mm 1mm;width:fit-content;max-width:100%}
+.cert-cls{text-align:center;font-size:5mm;color:#555;margin-bottom:4mm}
+.cert-text{text-align:center;font-size:6mm;line-height:1.9;color:#222;margin:0 auto;max-width:210mm;white-space:pre-line}
+.cert-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;font-size:4mm;text-align:center}
+.cert-foot .cf{flex:1}.cert-foot img{display:block;margin:1mm auto 0;object-fit:contain}
+#printArea.cert{padding:0!important}
+@media screen{.cert-prev{overflow:hidden;position:relative;border:1px solid #e4dfd0;border-radius:10px;background:#f5f3eb}.cert-prev .cert-page{transform-origin:top right;position:absolute;right:0;top:0}}
+
 .wk-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4mm}.wk-table th,.wk-table td{border:.3mm solid #444;text-align:center;font-size:20px;font-weight:bold;padding:1mm}
 .wk-table td{height:27mm}.wk-table th{background:#e9f2ec;font-size:15px;padding:2mm}.wk-table th small{display:block;font-weight:normal;font-size:12px;color:#444;margin-top:1mm}
 .locked{pointer-events:none;opacity:.55}
@@ -178,7 +200,7 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 .bp-prev{border:1px dashed #cfc7ad;border-radius:10px;padding:8px;background:#f4f1e8;overflow:hidden}.bp-zoom{zoom:.5;pointer-events:none;box-shadow:0 2px 10px #0003;width:210mm;max-width:100%;margin:0 auto}
 @media print{
  html,body{margin:0!important;padding:0!important}
- #printArea{padding:14mm 16mm;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printArea{padding:12mm 16mm 6mm;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #printArea.bulk{padding:0!important}
  #printArea .bp-sheet{width:100%}
  .tw{overflow:visible!important;max-height:none!important}
@@ -454,7 +476,7 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
  <div class="card">
   <label>اختر الطفل<select id="cardChild" class="inp" style="max-width:340px" onchange="renderCard()"></select></label>
   <div id="studentCard"></div>
-  <div class="actions"><button class="btn" onclick="printCard()">طباعة البطاقة</button><button class="btn gold" onclick="openBulk('card')">🖨️ طباعة مجمّعة (عدة بطاقات)</button></div>
+  <div class="actions"><button class="btn" onclick="printCard()">طباعة البطاقة</button><button class="btn gold" onclick="openCert(cardChild.value)">🏆 شهادة تقدير للطالب</button><button class="btn gold" onclick="openBulk('card')">🖨️ طباعة مجمّعة (عدة بطاقات)</button></div>
  </div>
 </section>
 
@@ -817,7 +839,7 @@ const ROLES={
  attendance:{name:'موظف الحضور',desc:'الأطفال، الحضور والغياب، البطاقات',fin:false,pages:['home','applicants','children','attendance','followup','timetable','weekly','messages','cards','settings']},
  teacher:{name:'معلمة',desc:'الأطفال والحضور والجدول وتسجيل حضورها الشخصي فقط (دون ماليات)',fin:false,selfAtt:true,pages:['home','children','attendance','followup','weekly','cards','staffatt','messages','settings']}
 };
-const DEF_LOGO="data:image/svg+xml;utf8,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 120 120'><circle cx='60' cy='60' r='58' fill='#075c3a'/><circle cx='60' cy='60' r='51' fill='#fff'/><path d='M60 50c-9-7-22-8-32-5v38c10-3 23-2 32 5 9-7 22-8 32-5V45c-10-3-23-2-32 5z' fill='#f4c542' stroke='#075c3a' stroke-width='3' stroke-linejoin='round'/><path d='M60 50v38' stroke='#075c3a' stroke-width='3'/><path d='M60 14l4.5 10 11 1.2-8.2 7.4 2.3 10.8-9.6-5.5-9.6 5.5 2.3-10.8-8.2-7.4 11-1.2z' fill='#e0a800'/></svg>");let LOGO=DEF_LOGO;
+const DEF_LOGO='icon-192.png';let LOGO=DEF_LOGO;
 const $=id=>document.getElementById(id);
 function dialog(o){return new Promise(res=>{
  const d=$('dlg'),i=$('dlgInput'),ok=$('dlgOk'),ca=$('dlgCancel');
@@ -1454,7 +1476,7 @@ function renderChildren(){
   const ex=c.admit&&c.admit.st==='exc'?` <span class="pill" style="background:#fff3cd" title="${esc(c.admit.note||'')}">استثناء</span>`:'';
   const nidTxt=c.nid?(isAdmin()?'<br><small>'+'•'.repeat(10)+esc(c.nid.slice(-4))+'</small>':'<br><small>✓ رقم قومي</small>'):'';
   return `<tr><td>${esc(c.name)}${nidTxt}</td><td>${esc(c.gender||'—')}</td><td>${age}${ex}</td><td>${esc(c.cls)}</td><td>${esc(c.parent)}<br><small>${esc(c.phone)}</small></td>${fin()?`<td>${num(c.fee)}</td>`:''}
-  <td style="white-space:nowrap"><button class="btn light mini" title="واتساب" onclick="childMsg(${c.id},'wa')">💬</button> <button class="btn light mini" title="رسالة نصية" onclick="childMsg(${c.id},'sms')">✉️</button> <button class="btn light mini" onclick="showProfile(${c.id})">ملف</button> <button class="btn light mini" onclick="transferChild(${c.id})">نقل</button> <button class="btn light mini" onclick="openCard(${c.id})">بطاقة</button> <button class="btn light mini" onclick="editChild(${c.id})">تعديل</button> <button class="btn danger mini" onclick="delChild(${c.id})">حذف</button></td></tr>`}).join('')
+  <td style="white-space:nowrap"><button class="btn light mini" title="واتساب" onclick="childMsg(${c.id},'wa')">💬</button> <button class="btn light mini" title="رسالة نصية" onclick="childMsg(${c.id},'sms')">✉️</button> <button class="btn light mini" title="شهادة تقدير" onclick="openCert(${c.id})">🏆</button> <button class="btn light mini" onclick="showProfile(${c.id})">ملف</button> <button class="btn light mini" onclick="transferChild(${c.id})">نقل</button> <button class="btn light mini" onclick="openCard(${c.id})">بطاقة</button> <button class="btn light mini" onclick="editChild(${c.id})">تعديل</button> <button class="btn danger mini" onclick="delChild(${c.id})">حذف</button></td></tr>`}).join('')
   ||`<tr><td colspan="7" class="empty">لا توجد بيانات</td></tr>`;
 }
 function exportChildren(){
@@ -1579,7 +1601,7 @@ function receiptHTML(p){
 function showReceipt(id){const p=db.payments.find(x=>x.id===id);if(!p)return;modalBody.innerHTML=receiptHTML(p)+(p.open?'':`<div class="noprint actions" style="justify-content:center;margin-top:10px"><button class="btn mini" onclick="rcSend(${p.id},'wa')">💬 إرسال واتساب</button><button class="btn light mini" onclick="rcSend(${p.id},'sms')">✉️ رسالة نصية</button></div>`);$('modal').classList.add('on');updateBackBtn()}
 function closeModal(){$('modal').classList.remove('on');updateBackBtn()}
 function printModal(){printHTML(modalBody.innerHTML)}
-function printHTML(h){printArea.classList.remove('bulk');printArea.classList.remove('flow');printArea.innerHTML=h;printArea.querySelectorAll('.noprint').forEach(n=>n.remove());setTimeout(()=>window.print(),50)}
+function printHTML(h){printArea.classList.remove('cert');printArea.classList.remove('bulk');printArea.classList.remove('flow');printArea.innerHTML=h;printArea.querySelectorAll('.noprint').forEach(n=>n.remove());setTimeout(()=>window.print(),50)}
 function renderPayments(){
  const sel=pChild.value;
  pChild.innerHTML=db.children.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
@@ -1915,7 +1937,7 @@ function renderToday(){$('today').textContent=new Date().toLocaleDateString('ar-
 const SIGKINDS=[['receipt','سند القبض'],['voucher','سند الصرف'],['account','كشف الحساب'],['report','التقرير'],['notice','إشعار التأخر']];
 function sigBlock(kind){
  const s=db.settings;if(!s.sigOn||!s.sigOn[kind]||(!s.sig&&!s.stamp))return'';
- return `<div style="display:flex;justify-content:space-around;align-items:flex-end;margin-top:22px;gap:12px">${s.sig?`<div style="text-align:center;font-size:12px"><div style="margin-bottom:6px">التوقيع</div><img src="${s.sig}" style="height:52px;width:auto;max-width:220px;object-fit:contain;display:block;margin:0 auto;border:0"></div>`:''}${s.stamp?`<div style="text-align:center;font-size:12px"><div style="margin-bottom:10px">الختم</div><img src="${s.stamp}" style="max-height:100px;max-width:130px;display:block;margin:0 auto;border:0"></div>`:''}</div>`;
+ return `<div class="sigb" style="display:flex;justify-content:space-around;align-items:flex-end;margin-top:10px;gap:12px;break-inside:avoid;page-break-inside:avoid">${s.sig?`<div style="text-align:center;font-size:11px"><div style="margin-bottom:3px">التوقيع</div><img src="${s.sig}" style="height:40px;width:auto;max-width:220px;object-fit:contain;display:block;margin:0 auto;border:0"></div>`:''}${s.stamp?`<div style="text-align:center;font-size:11px"><div style="margin-bottom:3px">الختم</div><img src="${s.stamp}" style="max-height:72px;max-width:100px;display:block;margin:0 auto;border:0"></div>`:''}</div>`;
 }
 function whiteToAlpha(cv){
  const g=cv.getContext('2d'),im=g.getImageData(0,0,cv.width,cv.height),d=im.data;
@@ -1971,7 +1993,7 @@ function renderAccount(){
 }
 function printAccount(){
  const c=db.children.find(x=>String(x.id)===accountChild.value);if(!c)return;
- printHTML(`<div style="font-family:Tahoma;padding:20px"><div class="rc-head"><img class="rc-logo" src="${LOGO}" alt=""><div class="rc-t"><h2 style="text-align:center;color:#075c3a;margin:0 0 4px">${esc(db.settings.name)}</h2><h3 style="text-align:center;margin:0">كشف حساب: ${esc(c.name)}</h3></div></div><p>ولي الأمر: ${esc(c.parent)} — ${esc(c.phone)}</p><p>التاريخ: ${today()} — ${hijriStr(today())}</p>${accountHTML(c,false).replace(/class="card[^"]*"/g,'style="border:1px solid #ccc;padding:10px;margin:8px 0"').replace(/class="table"/g,'border="1" cellpadding="6" style="width:100%;border-collapse:collapse"').replace(/<b>/g,'<b style="display:block;font-size:20px">')}${sigBlock('account')}</div>`);
+ printHTML(`<div style="font-family:Tahoma;padding:8px 20px 0"><div class="rc-head"><img class="rc-logo" src="${LOGO}" alt=""><div class="rc-t"><h2 style="text-align:center;color:#075c3a;margin:0 0 4px">${esc(db.settings.name)}</h2><h3 style="text-align:center;margin:0">كشف حساب: ${esc(c.name)}</h3></div></div><p>ولي الأمر: ${esc(c.parent)} — ${esc(c.phone)}</p><p>التاريخ: ${today()} — ${hijriStr(today())}</p>${accountHTML(c,false).replace(/class="card[^"]*"/g,'style="border:1px solid #ccc;padding:8px;margin:6px 0"').replace(/class="table"/g,'border="1" cellpadding="6" style="width:100%;border-collapse:collapse"').replace(/<b>/g,'<b style="display:block;font-size:20px">')}${sigBlock('account')}</div>`);
 }
 
 /* ---------- البطاقات ---------- */
@@ -1980,6 +2002,123 @@ function cardHTML(c){
  return `<div class="student-card"><div class="sc-top"><img class="sc-logo" src="${LOGO}" alt=""><h3>${esc(db.settings.name)}</h3><span class="sc-sp"></span></div><div class="student-head">${photo}<div><strong>${esc(c.name)}</strong><div>${esc(c.cls)}</div>${db.settings.year?`<small>العام الدراسي ${esc(db.settings.year)}</small>`:''}</div></div>
  <div style="margin-top:14px;position:relative">${c.gender?`<div class="line">النوع: ${esc(c.gender)}</div>`:''}${c.birth?`<div class="line">تاريخ الميلاد: ${esc(c.birth)}</div>`:''}<div class="line">ولي الأمر: ${esc(c.parent)}</div><div class="line">الهاتف: ${esc(c.phone)}</div><div class="line">الرقم: CH-${String(c.id).slice(-6)}</div></div></div>`;
 }
+/* ---------- شهادة تقدير للطالب ---------- */
+var CERT=null;
+const CERT_PRESETS={
+ excel:'وذلك تقديرًا لتفوق{h} الدراسي وجهد{h} المتميز، متمنين {lh} دوام التوفيق والنجاح.',
+ quran:'وذلك لاجتهاد{h} في حفظ كتاب الله تعالى، نسأل الله أن ينفع {bh} ويبارك {fh} ويجعل{h} من أهل القرآن.',
+ commit:'وذلك لالتزام{h} وانضباط{h} وحسن خلق{h}، متمنين {lh} دوام التقدم والتميز.'
+};
+function certIsF(c){return /أنث|بنت/.test(c.gender||'')}
+function certMake(c,key){
+ const f=certIsF(c),r={h:f?'ها':'ه',lh:f?'لها':'له',bh:f?'بها':'به',fh:f?'فيها':'فيه'};
+ let t=CERT_PRESETS[key]||CERT_PRESETS.excel;
+ for(const k in r)t=t.split('{'+k+'}').join(r[k]);
+ return t;
+}
+function certData(){
+ const c=db.children.find(x=>x.id===CERT.id),s=db.settings,f=certIsF(c);
+ return{c,s,f,title:CERT.title||'شهادة تقدير',text:CERT.text,date:CERT.date||today(),sig:s.sig||'',stamp:s.stamp||''};
+}
+function certHTML(d){
+ const{c,s,f}=d;
+ return `<div class="cert-page"><div class="cert-f1"><div class="cert-f2">
+ <div class="cert-head"><img class="cert-logo" src="${LOGO}" alt=""><div class="cert-nm">${esc(s.name)}${s.year?`<small>العام الدراسي ${esc(s.year)}</small>`:''}</div><span class="cert-sp"></span></div>
+ <div class="cert-title">${esc(d.title)}</div><div class="cert-rule"></div>
+ <div class="cert-to">تتقدّم إدارة «${esc(s.name)}» بخالص الشكر والتقدير ${f?'للطالبة':'للطالب'}</div>
+ <div class="cert-name">${esc(c.name)}</div>
+ <div class="cert-cls">${c.cls?'الفصل: '+esc(c.cls):''}</div>
+ <div class="cert-text">${esc(d.text)}</div>
+ <div class="cert-foot"><div class="cf">التاريخ<br><b>${esc(d.date)}</b><br><span style="font-size:3.3mm;color:#666">${esc(hijriStr(d.date))}</span></div>
+ <div class="cf">${d.stamp?`الختم<img src="${d.stamp}" style="max-height:26mm;max-width:40mm">`:''}</div>
+ <div class="cf">${d.sig?`التوقيع<img src="${d.sig}" style="max-height:18mm;max-width:60mm">`:'التوقيع<br><br>.................'}</div></div>
+ </div></div></div>`;
+}
+function certFit(){
+ const box=document.getElementById('certPrev');if(!box)return;const pg=box.querySelector('.cert-page');if(!pg)return;
+ const w=box.clientWidth||320,k=Math.min(1,w/pg.offsetWidth);
+ pg.style.transform='scale('+k+')';box.style.height=Math.ceil(pg.offsetHeight*k)+'px';
+}
+function certRender(){
+ if(!CERT)return;const box=$('certPrev');if(!box)return;
+ box.innerHTML=certHTML(certData());certFit();
+}
+function certRead(){
+ CERT.title=($('certTitle').value||'').trim()||'شهادة تقدير';CERT.text=$('certText').value;CERT.date=$('certDate').value||today();certRender();
+}
+function certPreset(){
+ const k=$('certPre').value,c=db.children.find(x=>x.id===CERT.id);
+ if(k!=='custom'){CERT.text=certMake(c,k);$('certText').value=CERT.text}
+ certRead();
+}
+function openCert(id){
+ const c=db.children.find(x=>String(x.id)===String(id));if(!c){aAlert('اختر طفلًا أولًا');return}
+ CERT={id:c.id,title:'شهادة تقدير',text:certMake(c,'excel'),date:today(),blob:null};
+ modalBody.innerHTML=`<div><h3 style="margin-top:0">🏆 شهادة تقدير — ${esc(c.name)}</h3>
+ <div class="form">
+  <label>نوع التقدير<select id="certPre" onchange="certPreset()"><option value="excel">للتفوق الدراسي</option><option value="quran">لحفظ القرآن الكريم</option><option value="commit">للالتزام وحسن الخلق</option><option value="custom">عبارة مخصصة</option></select></label>
+  <label>عنوان الشهادة<input id="certTitle" value="شهادة تقدير" oninput="certRead()"></label>
+  <label>التاريخ<input id="certDate" type="date" value="${esc(CERT.date)}" onchange="certRead()"></label>
+  <label class="full">عبارة التقدير (قابلة للتعديل)<textarea id="certText" rows="3" oninput="document.getElementById('certPre').value='custom';certRead()" style="width:100%">${esc(CERT.text)}</textarea></label>
+ </div>
+ <div id="certPrev" class="cert-prev" style="margin-top:10px"></div>
+ <div class="noprint actions" style="justify-content:center;margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn gold" onclick="certPrint()">🖨️ طباعة / حفظ PDF</button><button class="btn" onclick="certShare()">📤 مشاركة كصورة</button><button class="btn light" onclick="certDownload()">⬇️ تحميل صورة</button><button class="btn light" onclick="closeModal()">إغلاق</button></div>
+ <div class="noprint" style="font-size:12px;color:#666;text-align:center;margin-top:6px">للحفظ PDF: اختر «حفظ كـ PDF» من نافذة الطباعة (ورق A4 أفقي). التوقيع والختم يُؤخذان من «الإعدادات».</div></div>`;
+ $('modal').classList.add('on');updateBackBtn();certRender();setTimeout(certFit,80);
+}
+function certPrint(){
+ if(!CERT)return;certRead();
+ printHTML(certHTML(certData()));printArea.classList.add('cert');
+}
+function certLoadImg(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+async function certCanvas(d){
+ const W=1754,H=1240,{c,s,f}=d,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ const[logo,sig,stp]=await Promise.all([certLoadImg(LOGO),certLoadImg(d.sig),certLoadImg(d.stamp)]);
+ const F=(z,b)=>(b?'bold ':'')+z+'px Tahoma, Arial, sans-serif';
+ g.direction='rtl';g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ g.strokeStyle='#b18116';g.lineWidth=26;g.strokeRect(40,40,W-80,H-80);
+ g.lineWidth=4;g.strokeStyle='#b18116';g.strokeRect(70,70,W-140,H-140);
+ g.strokeStyle='#075c3a';g.lineWidth=3;g.strokeRect(84,84,W-168,H-168);
+ const txt=(t,x,y,z,b,col,al)=>{g.font=F(z,b);g.fillStyle=col||'#222';g.textAlign=al||'center';g.fillText(t,x,y)};
+ // logo top-right
+ const R=92,LX=W-130-R,LY=130+R;
+ g.save();g.beginPath();g.arc(LX,LY,R,0,Math.PI*2);g.clip();
+ if(logo){const sc=Math.max(2*R/logo.width,2*R/logo.height);g.drawImage(logo,LX-logo.width*sc/2,LY-logo.height*sc/2,logo.width*sc,logo.height*sc)}
+ g.restore();g.strokeStyle='#b18116';g.lineWidth=5;g.beginPath();g.arc(LX,LY,R,0,Math.PI*2);g.stroke();
+ // nursery name centered
+ const CX=W/2;let nz=62;g.font=F(nz,true);while(g.measureText(s.name).width>W-2*(130+2*R+30)&&nz>34){nz-=2;g.font=F(nz,true)}
+ txt(s.name,CX,LY-4,nz,true,'#075c3a');
+ if(s.year)txt('العام الدراسي '+s.year,CX,LY+50,30,false,'#666');
+ let y=LY+R+120;
+ txt(d.title,CX,y,104,true,'#b18116');y+=26;
+ const gr=g.createLinearGradient(CX-330,0,CX+330,0);gr.addColorStop(0,'#fff');gr.addColorStop(.5,'#b18116');gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(CX-330,y,660,5);y+=78;
+ txt('تتقدّم إدارة «'+s.name+'» بخالص الشكر والتقدير '+(f?'للطالبة':'للطالب'),CX,y,40,false,'#444');y+=118;
+ let sz=96;g.font=F(sz,true);while(g.measureText(c.name).width>W-420&&sz>48){sz-=4;g.font=F(sz,true)}
+ txt(c.name,CX,y,sz,true,'#075c3a');const nw=Math.min(g.measureText(c.name).width+120,W-300);
+ g.strokeStyle='#b18116';g.lineWidth=3;g.setLineDash([2,8]);g.beginPath();g.moveTo(CX-nw/2,y+22);g.lineTo(CX+nw/2,y+22);g.stroke();g.setLineDash([]);y+=78;
+ if(c.cls){txt('الفصل: '+c.cls,CX,y,36,false,'#555')}y+=62;
+ g.font=F(44,false);const mx=W-460,lines=[];
+ String(d.text||'').split('\n').forEach(line=>{let cur='';line.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(g.measureText(t).width>mx&&cur){lines.push(cur);cur=w}else cur=t});lines.push(cur)});
+ lines.forEach(l=>{txt(l,CX,y,44,false,'#222');y+=76});
+ // footer
+ const fy=H-150;
+ txt('التاريخ',W-330,fy-60,32,false,'#444');txt(d.date,W-330,fy-18,34,true,'#222');txt(hijriStr(d.date),W-330,fy+22,26,false,'#666');
+ if(stp){const k=Math.min(220/stp.width,170/stp.height);g.drawImage(stp,CX-stp.width*k/2,fy-190,stp.width*k,stp.height*k);txt('الختم',CX,fy-4+0,32,false,'#444')}
+ if(sig){const k=Math.min(360/sig.width,120/sig.height);g.drawImage(sig,330-sig.width*k/2,fy-150,sig.width*k,sig.height*k)}
+ txt('التوقيع',330,fy-4,32,false,'#444');
+ return cv;
+}
+async function certBlob(){certRead();const cv=await certCanvas(certData());return await new Promise(r=>cv.toBlob(r,'image/png'))}
+function certFile(){const c=db.children.find(x=>x.id===CERT.id);return 'شهادة-تقدير-'+(c?c.name:'')+'.png'}
+async function certShare(){
+ if(!CERT)return;toast('جارٍ تجهيز الصورة…');const b=await certBlob();if(!b){aAlert('تعذّر إنشاء الصورة');return}
+ const f=new File([b],certFile(),{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'شهادة تقدير',text:db.settings.name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ certSave(b);toast('المشاركة المباشرة غير مدعومة هنا، تم تحميل الصورة');
+}
+async function certDownload(){if(!CERT)return;toast('جارٍ تجهيز الصورة…');const b=await certBlob();if(b)certSave(b)}
+function certSave(b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=certFile();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+window.addEventListener('resize',()=>{if(CERT)certFit()});
 function openCard(id){show('cards');cardChild.value=id;renderCard()}
 function renderCard(){
  const old=cardChild.value;
@@ -2464,7 +2603,7 @@ function noticeData(c){
 function noticeHTML(d){
  const{s,c}=d,row=(k,v,st)=>`<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #ddd;padding:4px 0;${st||''}"><b>${k}</b><span>${v}</span></div>`;
  return`<div class="notice" style="font-family:Tahoma,Arial,sans-serif;border:2px solid #b18116;border-radius:14px;padding:18px;background:#fff;color:#222;max-width:560px;margin:0 auto;line-height:1.7;font-size:14px">
- <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid #075c3a;padding-bottom:8px;margin-bottom:8px"><div style="flex:1;min-width:0"><div style="font-weight:bold;color:#075c3a;font-size:19px;line-height:1.3">${esc(s.name)}</div><span style="display:inline-block;background:#b18116;color:#fff;border-radius:99px;padding:1px 14px;font-weight:bold;font-size:14px;margin:3px 0">${esc(c.cls||'بدون فصل')}</span><div style="font-size:12px;color:#555">${esc(d.date)} — ${esc(d.hijri)}</div></div><img src="${LOGO}" alt="" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #b18116;flex:none;background:#fff"></div>
+ <div style="display:flex;align-items:center;gap:10px;border-bottom:2px solid #075c3a;padding-bottom:8px;margin-bottom:8px"><img src="${LOGO}" alt="" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #b18116;flex:none;background:#fff"><div style="flex:1;min-width:0;text-align:center"><div style="font-weight:bold;color:#075c3a;font-size:19px;line-height:1.3">${esc(s.name)}</div><span style="display:inline-block;background:#b18116;color:#fff;border-radius:99px;padding:1px 14px;font-weight:bold;font-size:14px;margin:3px 0">${esc(c.cls||'بدون فصل')}</span><div style="font-size:12px;color:#555">${esc(d.date)} — ${esc(d.hijri)}</div></div><span style="width:66px;flex:none"></span></div>
  <h3 style="text-align:center;margin:6px 0 10px;background:#075c3a;color:#fff;border-radius:8px;padding:6px">إشعار مطالبة مالية</h3>
  ${row('الطفل',esc(c.name))}${row('الفصل',esc(c.cls||'—'))}${c.parent?row('ولي الأمر',esc(c.parent)):''}
  <div style="margin-top:8px;font-weight:bold;color:#075c3a">كشف الحساب</div>
@@ -2498,13 +2637,13 @@ async function noticeCanvas(d){
    t.split('\n').forEach(line=>{let cur='';line.split(' ').forEach(w=>{const tt=cur?cur+' '+w:w;if(ctx.measureText(tt).width>mx&&cur){emit(cur);cur=w}else cur=tt});emit(cur)})};
   const hy=y,R=56;
   if(draw){
-   if(img){ctx.save();ctx.beginPath();ctx.arc(P+R,hy+R,R,0,Math.PI*2);ctx.clip();const sc=Math.max(2*R/img.width,2*R/img.height);ctx.drawImage(img,P+R-img.width*sc/2,hy+R-img.height*sc/2,img.width*sc,img.height*sc);ctx.restore()}
-   ctx.strokeStyle='#b18116';ctx.lineWidth=4;ctx.beginPath();ctx.arc(P+R,hy+R,R,0,Math.PI*2);ctx.stroke();
+   const LX=W-P-R;if(img){ctx.save();ctx.beginPath();ctx.arc(LX,hy+R,R,0,Math.PI*2);ctx.clip();const sc=Math.max(2*R/img.width,2*R/img.height);ctx.drawImage(img,LX-img.width*sc/2,hy+R-img.height*sc/2,img.width*sc,img.height*sc);ctx.restore()}
+   ctx.strokeStyle='#b18116';ctx.lineWidth=4;ctx.beginPath();ctx.arc(LX,hy+R,R,0,Math.PI*2);ctx.stroke();
   }
-  sf(42,true,'#075c3a');if(draw){ctx.textAlign='right';ctx.fillText(s.name,W-P,hy+42)}
+  const CX=(P+(W-P-2*R-24))/2,MW=W-P-2*R-24-P;let nz=42;sf(nz,true,'#075c3a');while(ctx.measureText(s.name).width>MW&&nz>24){nz-=2;sf(nz,true,'#075c3a')}if(draw){ctx.textAlign='center';ctx.fillText(s.name,CX,hy+42)}
   const cl=c.cls||'بدون فصل';sf(28,true,'#fff');const bw=ctx.measureText(cl).width+44;
-  if(draw){ctx.fillStyle='#b18116';const bx=W-P-bw,by=hy+56,bh=44,r=22;ctx.beginPath();ctx.moveTo(bx+r,by);ctx.arcTo(bx+bw,by,bx+bw,by+bh,r);ctx.arcTo(bx+bw,by+bh,bx,by+bh,r);ctx.arcTo(bx,by+bh,bx,by,r);ctx.arcTo(bx,by,bx+bw,by,r);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(cl,bx+bw/2,by+32)}
-  sf(23,false,'#555');if(draw){ctx.textAlign='right';ctx.fillText(d.date+' — '+d.hijri,W-P,hy+126)}
+  if(draw){ctx.fillStyle='#b18116';const bx=CX-bw/2,by=hy+56,bh=44,r=22;ctx.beginPath();ctx.moveTo(bx+r,by);ctx.arcTo(bx+bw,by,bx+bw,by+bh,r);ctx.arcTo(bx+bw,by+bh,bx,by+bh,r);ctx.arcTo(bx,by+bh,bx,by,r);ctx.arcTo(bx,by,bx+bw,by,r);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(cl,bx+bw/2,by+32)}
+  sf(23,false,'#555');if(draw){ctx.textAlign='center';ctx.fillText(d.date+' — '+d.hijri,CX,hy+126)}
   y=hy+2*R+32;if(draw){ctx.strokeStyle='#075c3a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke()}y+=18;
   if(draw){ctx.fillStyle='#075c3a';ctx.fillRect(P,y,W-2*P,60)}sf(32,true,'#fff');if(draw){ctx.textAlign='center';ctx.fillText('إشعار مطالبة مالية',W/2,y+42)}y+=80;
   row('الطفل',c.name,{b:true});row('الفصل',c.cls||'—');if(c.parent)row('ولي الأمر',c.parent);
@@ -3688,7 +3827,7 @@ try{
  if(x)startSession(x);
 }catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const APP_VER='v42';
+const APP_VER='v43';
 var appReload=function(){location.replace(location.pathname+'?u='+Date.now())};
 async function verInfo(){
  const a=$('appVer');if(!a)return;a.textContent=APP_VER;
