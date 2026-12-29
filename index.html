@@ -101,6 +101,17 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 .receipt{max-width:640px;background:#fff;border:2px solid #b18116;border-radius:14px;padding:24px;margin:auto}
 .receipt h2{text-align:center;color:#075c3a;margin:0 0 4px}.receipt h3{text-align:center;margin:0 0 14px}
 .receipt .rrow{display:flex;justify-content:space-between;border-bottom:1px dashed #ccc;padding:9px}
+/* ترويسة رسمية: الشعار في الزاوية اليمنى والاسم والعنوان والتاريخ في الوسط */
+.rc-head{display:flex;align-items:center;gap:10px;border-bottom:.4mm solid #075c3a;padding-bottom:8px;margin-bottom:12px}
+.rc-head::after{content:"";width:72px;flex:none}
+.rc-logo{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #b18116;background:#fff;flex:none}
+.rc-t{flex:1;min-width:0;text-align:center}
+.receipt .rc-t h2,.rc-t h2{margin:0 0 4px}.receipt .rc-t h3,.rc-t h3{margin:0}
+.fr-head{flex-direction:row-reverse}.fr-head::before{content:"";width:24mm;flex:none}.fr-hr{flex:1;min-width:0;text-align:center}
+.bp-head{flex-direction:row-reverse}.bp-head::before{content:"";width:var(--lg);flex:none}.bp-hr{text-align:center}
+.sc-top{display:flex;align-items:center;gap:10px;border-bottom:1px dashed #b18116;padding-bottom:8px;margin-bottom:12px;position:relative}
+.sc-top h3{flex:1;text-align:center;margin:0}.sc-sp{width:54px;flex:none}
+.sc-logo{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #b18116;background:#fff;flex:none}
 .footer{margin-top:24px;color:#6a756f;font-size:12px}
 .login{position:fixed;inset:0;background:linear-gradient(135deg,#064c31,#0b7047);display:flex;align-items:center;justify-content:center;z-index:1000}
 .loginbox{width:min(400px,92vw);background:#fff;border-radius:22px;padding:26px;box-shadow:0 20px 60px #0005;text-align:center}
@@ -1272,7 +1283,7 @@ async function delStaff(id){
 function staffStatement(id){
  const x=db.staff.find(v=>v.id===id);if(!x)return;
  const list=db.expenses.filter(e=>e.staffId===id).sort((a,b)=>b.date.localeCompare(a.date)),tot=list.reduce((t,e)=>t+e.amount,0);
- modalBody.innerHTML=`<div class="receipt"><div style="text-align:center"><img src="${LOGO}" style="width:80px"></div><h2>${esc(db.settings.name)}</h2><h3>كشف المنصرف: ${esc(x.name)} (${esc(x.job)})</h3>
+ modalBody.innerHTML=`<div class="receipt"><div class="rc-head"><img class="rc-logo" src="${LOGO}" alt=""><div class="rc-t"><h2>${esc(db.settings.name)}</h2><h3>كشف المنصرف: ${esc(x.name)} (${esc(x.job)})</h3></div></div>
  <table class="table" style="min-width:0"><thead><tr><th>السند</th><th>التاريخ</th><th>عن شهر</th><th>المبلغ</th></tr></thead><tbody>${list.map(e=>`<tr><td>${expNo(e)}</td><td>${esc(e.date)}</td><td>${esc(e.month||'')}</td><td>${num(e.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد مبالغ منصرفة</td></tr>'}</tbody><tfoot><tr><td colspan="3">الإجمالي</td><td>${num(tot)}</td></tr></tfoot></table></div>`;
  $('modal').classList.add('on');
 }
@@ -1349,7 +1360,7 @@ async function addExpense(){
 }
 function voucherHTML(e){
  const r=(k,v)=>`<div class="rrow"><b>${k}</b><span>${v}</span></div>`;
- return `<div class="receipt"><div style="text-align:center"><img src="${LOGO}" style="width:100px"></div><h2>${esc(db.settings.name)}</h2><h3>سند صرف</h3>
+ return `<div class="receipt"><div class="rc-head"><img class="rc-logo" src="${LOGO}" alt=""><div class="rc-t"><h2>${esc(db.settings.name)}</h2><h3>سند صرف</h3></div></div>
  ${r('رقم السند',expNo(e))}${r('التاريخ',esc(e.date)+' — '+esc(e.hijri||hijriStr(e.date)))}${r('صُرف إلى',esc(e.payee||'—'))}${r('التصنيف',esc(e.cat))}${r('البيان',esc(e.item))}${e.month?r('عن شهر',esc(e.month)):''}${r('المبلغ',num(e.amount)+cur$())}${tqRow(r,e.amount)}${r('طريقة الدفع',esc(e.method))}${e.note?r('ملاحظات',esc(e.note)):''}
  ${sigOrDots('voucher','<p style="margin-top:36px">المستلم: ........................ &nbsp;&nbsp;&nbsp; المحاسب: ........................</p>')}</div>${hijriBtn('exp',e.id)}`;
 }
@@ -1560,7 +1571,7 @@ async function delPayment(id){const p0=db.payments.find(x=>x.id===id);if(!p0)ret
 function receiptHTML(p){
  const c=db.children.find(x=>x.id===p.child)||{},s=db.settings;
  const r=(k,v)=>`<div class="rrow"><b>${k}</b><span>${v}</span></div>`;
- return `<div class="receipt"><div style="text-align:center"><img src="${LOGO}" style="width:100px"></div><h2>${esc(s.name)}</h2><h3>سند قبض</h3>
+ return `<div class="receipt"><div class="rc-head"><img class="rc-logo" src="${LOGO}" alt=""><div class="rc-t"><h2>${esc(s.name)}</h2><h3>سند قبض</h3></div></div>
  ${r('رقم السند',payNo(p))}${r('التاريخ',esc(p.date)+' — '+esc(p.hijri||hijriStr(p.date)))}${r('استلمنا من ولي أمر الطفل',esc(c.name||'محذوف')+(c.parent?' — '+esc(c.parent):''))}
  ${r('المبلغ',num(p.amount)+cur$())}${tqRow(r,p.amount)}${r('طريقة الدفع',esc(p.method))}${p.note?r('ملاحظات',esc(p.note)):''}
  ${sigOrDots('receipt','<p style="margin-top:36px">المستلم: ........................</p>')}${s.phone?`<p style="text-align:center;font-size:12px">${esc(s.phone)}</p>`:''}</div>${p.open?'':hijriBtn('pay',p.id)}`;
@@ -1656,7 +1667,7 @@ async function addIncome(){
 }
 function showIncomeReceipt(id){
  const i=db.incomes.find(x=>x.id===id);if(!i)return;const r=(k,v)=>`<div class="rrow"><b>${k}</b><span>${v}</span></div>`;
- modalBody.innerHTML=`<div class="receipt"><div style="text-align:center"><img src="${LOGO}" style="width:100px"></div><h2>${esc(db.settings.name)}</h2><h3>سند إيراد</h3>${r('رقم السند',inNo(i))}${r('التاريخ',esc(i.date)+' — '+esc(i.hijri||hijriStr(i.date)))}${r('استلمنا من',esc(i.payer||'—'))}${r('نوع الإيراد',esc(i.type))}${r('المبلغ',num(i.amount)+cur$())}${tqRow(r,i.amount)}${r('طريقة الاستلام',esc(i.method))}${i.note?r('ملاحظات',esc(i.note)):''}${sigOrDots('receipt','<p style="margin-top:36px">المستلم: ........................</p>')}</div>${hijriBtn('inc',i.id)}`;
+ modalBody.innerHTML=`<div class="receipt"><div class="rc-head"><img class="rc-logo" src="${LOGO}" alt=""><div class="rc-t"><h2>${esc(db.settings.name)}</h2><h3>سند إيراد</h3></div></div>${r('رقم السند',inNo(i))}${r('التاريخ',esc(i.date)+' — '+esc(i.hijri||hijriStr(i.date)))}${r('استلمنا من',esc(i.payer||'—'))}${r('نوع الإيراد',esc(i.type))}${r('المبلغ',num(i.amount)+cur$())}${tqRow(r,i.amount)}${r('طريقة الاستلام',esc(i.method))}${i.note?r('ملاحظات',esc(i.note)):''}${sigOrDots('receipt','<p style="margin-top:36px">المستلم: ........................</p>')}</div>${hijriBtn('inc',i.id)}`;
  $('modal').classList.add('on');updateBackBtn();
 }
 async function delIncome(id){const i=db.incomes.find(x=>x.id===id);if(!i||!await aConfirm('حذف الإيراد '+inNo(i)+'؟ لا يمكن التراجع.'))return;db.incomes=db.incomes.filter(x=>x.id!==id);save()}
@@ -1762,7 +1773,7 @@ function renderFullReport(){
  <div class="tw"><table class="table"><thead><tr><th>الفصل</th><th>الأطفال</th><th>نسبة الحضور</th><th>متوسط التقييم</th><th>نسبة النجاح</th></tr></thead><tbody>${f.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.n}</td><td>${pc(r.att)}</td><td>${pc(r.avg)}</td><td>${pc(r.pass)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد فصول</td></tr>'}</tbody></table></div>`;
 }
 function printFull(){
- printHTML(`<div style="font-family:Tahoma;padding:20px"><div style="text-align:center"><img src="${LOGO}" style="width:90px"></div><h2 style="text-align:center;color:#075c3a">${esc(db.settings.name)}</h2><h3 style="text-align:center">ملخص شامل لشهر ${esc(rpMonth.value)} — ${hijriStr(today())}</h3>${rpBox.innerHTML.replace(/class="card[^"]*"/g,'style="border:1px solid #ccc;padding:8px;margin:6px;display:inline-block;min-width:150px"').replace(/class="grid"/g,'').replace(/class="table"/g,'border="1" cellpadding="6" style="width:100%;border-collapse:collapse;text-align:right"').replace(/<b>/g,'<b style="display:block;font-size:18px">')}${sigBlock('report')}</div>`);
+ printHTML(`<div style="font-family:Tahoma;padding:20px"><div class="rc-head"><img class="rc-logo" src="${LOGO}" alt=""><div class="rc-t"><h2 style="text-align:center;color:#075c3a;margin:0 0 4px">${esc(db.settings.name)}</h2><h3 style="text-align:center;margin:0">ملخص شامل لشهر ${esc(rpMonth.value)} — ${hijriStr(today())}</h3></div></div>${rpBox.innerHTML.replace(/class="card[^"]*"/g,'style="border:1px solid #ccc;padding:8px;margin:6px;display:inline-block;min-width:150px"').replace(/class="grid"/g,'').replace(/class="table"/g,'border="1" cellpadding="6" style="width:100%;border-collapse:collapse;text-align:right"').replace(/<b>/g,'<b style="display:block;font-size:18px">')}${sigBlock('report')}</div>`);
 }
 /* ---------- ملف الطالب والمتابعة ---------- */
 let docsDraft=[];
@@ -1859,7 +1870,7 @@ function instCard(c){
 function noticeText(c,st){return 'السلام عليكم ورحمة الله وبركاته، ولي أمر الطفل '+c.name+'. نفيدكم بوجود مبلغ متأخر قدره '+num(st.overdue)+(db.settings.cur?' '+db.settings.cur:'')+' من أقساط الرسوم المستحقة، نرجو التكرم بالسداد في أقرب وقت. شاكرين تعاونكم. '+db.settings.name}
 function noticeHTML(c,st){
  const r=(k,v)=>`<div class="rrow"><b>${k}</b><span>${v}</span></div>`;
- return `<div class="receipt"><div style="text-align:center"><img src="${LOGO}" style="width:100px"></div><h2>${esc(db.settings.name)}</h2><h3>إشعار بتأخر سداد الرسوم</h3>
+ return `<div class="receipt"><div class="rc-head"><img class="rc-logo" src="${LOGO}" alt=""><div class="rc-t"><h2>${esc(db.settings.name)}</h2><h3>إشعار بتأخر سداد الرسوم</h3></div></div>
  ${r('التاريخ',today()+' — '+hijriStr(today()))}${r('الطفل',esc(c.name))}${r('ولي الأمر',esc(c.parent||'—'))}
  <table class="table" style="min-width:0;margin-top:10px"><thead><tr><th>الاستحقاق</th><th>قيمة القسط</th><th>المتبقي</th></tr></thead><tbody>${st.over.map(i=>`<tr><td>${esc(i.due)}</td><td>${num(i.amt)}</td><td>${num(i.left)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">إجمالي المتأخر</td><td>${num(st.overdue)}${cur$()}</td></tr></tfoot></table>
  <p style="margin-top:14px;line-height:1.9">نرجو التكرم بسداد المبلغ المتأخر في أقرب وقت. شاكرين لكم حسن تعاونكم.</p>${sigBlock('notice')}${db.settings.phone?`<p style="text-align:center;font-size:12px">${esc(db.settings.phone)}</p>`:''}</div>
@@ -1960,13 +1971,13 @@ function renderAccount(){
 }
 function printAccount(){
  const c=db.children.find(x=>String(x.id)===accountChild.value);if(!c)return;
- printHTML(`<div style="font-family:Tahoma;padding:20px"><div style="text-align:center"><img src="${LOGO}" style="width:90px"></div><h2 style="text-align:center;color:#075c3a">${esc(db.settings.name)}</h2><h3 style="text-align:center">كشف حساب: ${esc(c.name)}</h3><p>ولي الأمر: ${esc(c.parent)} — ${esc(c.phone)}</p><p>التاريخ: ${today()} — ${hijriStr(today())}</p>${accountHTML(c,false).replace(/class="card[^"]*"/g,'style="border:1px solid #ccc;padding:10px;margin:8px 0"').replace(/class="table"/g,'border="1" cellpadding="6" style="width:100%;border-collapse:collapse"').replace(/<b>/g,'<b style="display:block;font-size:20px">')}${sigBlock('account')}</div>`);
+ printHTML(`<div style="font-family:Tahoma;padding:20px"><div class="rc-head"><img class="rc-logo" src="${LOGO}" alt=""><div class="rc-t"><h2 style="text-align:center;color:#075c3a;margin:0 0 4px">${esc(db.settings.name)}</h2><h3 style="text-align:center;margin:0">كشف حساب: ${esc(c.name)}</h3></div></div><p>ولي الأمر: ${esc(c.parent)} — ${esc(c.phone)}</p><p>التاريخ: ${today()} — ${hijriStr(today())}</p>${accountHTML(c,false).replace(/class="card[^"]*"/g,'style="border:1px solid #ccc;padding:10px;margin:8px 0"').replace(/class="table"/g,'border="1" cellpadding="6" style="width:100%;border-collapse:collapse"').replace(/<b>/g,'<b style="display:block;font-size:20px">')}${sigBlock('account')}</div>`);
 }
 
 /* ---------- البطاقات ---------- */
 function cardHTML(c){
  const photo=c.photo?`<img class="photo" src="${c.photo}" alt="">`:'<div class="photo ph">صورة الطفل</div>';
- return `<div class="student-card"><div class="student-head">${photo}<div><img src="${LOGO}" style="width:58px;display:block;margin-bottom:4px"><h3>${esc(db.settings.name)}</h3><strong>${esc(c.name)}</strong><div>${esc(c.cls)}</div>${db.settings.year?`<small>العام الدراسي ${esc(db.settings.year)}</small>`:''}</div></div>
+ return `<div class="student-card"><div class="sc-top"><img class="sc-logo" src="${LOGO}" alt=""><h3>${esc(db.settings.name)}</h3><span class="sc-sp"></span></div><div class="student-head">${photo}<div><strong>${esc(c.name)}</strong><div>${esc(c.cls)}</div>${db.settings.year?`<small>العام الدراسي ${esc(db.settings.year)}</small>`:''}</div></div>
  <div style="margin-top:14px;position:relative">${c.gender?`<div class="line">النوع: ${esc(c.gender)}</div>`:''}${c.birth?`<div class="line">تاريخ الميلاد: ${esc(c.birth)}</div>`:''}<div class="line">ولي الأمر: ${esc(c.parent)}</div><div class="line">الهاتف: ${esc(c.phone)}</div><div class="line">الرقم: CH-${String(c.id).slice(-6)}</div></div></div>`;
 }
 function openCard(id){show('cards');cardChild.value=id;renderCard()}
@@ -3677,7 +3688,7 @@ try{
  if(x)startSession(x);
 }catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const APP_VER='v41';
+const APP_VER='v42';
 var appReload=function(){location.replace(location.pathname+'?u='+Date.now())};
 async function verInfo(){
  const a=$('appVer');if(!a)return;a.textContent=APP_VER;
