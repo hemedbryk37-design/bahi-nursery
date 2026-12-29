@@ -102,14 +102,14 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 .receipt h2{text-align:center;color:#075c3a;margin:0 0 4px}.receipt h3{text-align:center;margin:0 0 14px}
 .receipt .rrow{display:flex;justify-content:space-between;border-bottom:1px dashed #ccc;padding:9px}
 /* ترويسة رسمية: الشعار في الزاوية اليمنى والاسم والعنوان والتاريخ في الوسط */
-.rc-head{display:flex;align-items:center;gap:10px;border-bottom:.4mm solid #075c3a;padding-bottom:8px;margin-bottom:12px}
+.rc-head{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;border-bottom:.4mm solid #075c3a;padding-bottom:8px;margin-bottom:12px}
 .rc-head::after{content:"";width:72px;flex:none}
 .rc-logo{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #b18116;background:#fff;flex:none}
 .rc-t{flex:1;min-width:0;text-align:center}
 .receipt .rc-t h2,.rc-t h2{margin:0 0 4px}.receipt .rc-t h3,.rc-t h3{margin:0}
-.fr-head{flex-direction:row-reverse}.fr-head::before{content:"";width:24mm;flex:none}.fr-hr{flex:1;min-width:0;text-align:center}
-.bp-head{flex-direction:row-reverse}.bp-head::before{content:"";width:var(--lg);flex:none}.bp-hr{text-align:center}
-.sc-top{display:flex;align-items:center;gap:10px;border-bottom:1px dashed #b18116;padding-bottom:8px;margin-bottom:12px;position:relative}
+.fr-head::before{content:"";width:24mm;flex:none}.fr-hr{flex:1;min-width:0;text-align:center}
+.bp-head::before{content:"";width:var(--lg);flex:none}.bp-hr{text-align:center}
+.sc-top{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;border-bottom:1px dashed #b18116;padding-bottom:8px;margin-bottom:12px;position:relative}
 .sc-top h3{flex:1;text-align:center;margin:0}.sc-sp{width:54px;flex:none}
 .sc-logo{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #b18116;background:#fff;flex:none}
 .footer{margin-top:24px;color:#6a756f;font-size:12px}
@@ -147,7 +147,7 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 .cert-f1{height:100%;box-sizing:border-box;border:2.2mm solid #b18116;padding:1.6mm;border-radius:3mm}
 .cert-f2{height:100%;box-sizing:border-box;border:.5mm solid #075c3a;border-radius:2mm;padding:6mm 12mm 5mm;display:flex;flex-direction:column;position:relative;background:radial-gradient(circle at 50% 40%,#fffdf5,#fff 70%)}
 .cert-f2:before,.cert-f2:after{content:"❖";position:absolute;color:#b18116;font-size:7mm;top:2mm}.cert-f2:before{right:3mm}.cert-f2:after{left:3mm}
-.cert-head{display:flex;align-items:center;gap:6mm}
+.cert-head{display:flex;flex-direction:row-reverse;align-items:center;gap:6mm}
 .cert-head .cert-logo{width:26mm;height:26mm;border-radius:50%;object-fit:cover;border:.7mm solid #b18116;background:#fff;flex:none}
 .cert-head .cert-nm{flex:1;text-align:center;color:#075c3a;font-size:8.5mm;font-weight:bold;line-height:1.3}
 .cert-head .cert-nm small{display:block;font-size:4mm;color:#666;font-weight:normal;margin-top:1mm}
@@ -2081,12 +2081,12 @@ async function certCanvas(d){
  g.strokeStyle='#075c3a';g.lineWidth=3;g.strokeRect(84,84,W-168,H-168);
  const txt=(t,x,y,z,b,col,al)=>{g.font=F(z,b);g.fillStyle=col||'#222';g.textAlign=al||'center';g.fillText(t,x,y)};
  // logo top-right
- const R=92,LX=W-130-R,LY=130+R;
+ const R=92,LX=130+R,LY=130+R;
  g.save();g.beginPath();g.arc(LX,LY,R,0,Math.PI*2);g.clip();
  if(logo){const sc=Math.max(2*R/logo.width,2*R/logo.height);g.drawImage(logo,LX-logo.width*sc/2,LY-logo.height*sc/2,logo.width*sc,logo.height*sc)}
  g.restore();g.strokeStyle='#b18116';g.lineWidth=5;g.beginPath();g.arc(LX,LY,R,0,Math.PI*2);g.stroke();
  // nursery name centered
- const CX=W/2;let nz=62;g.font=F(nz,true);while(g.measureText(s.name).width>W-2*(130+2*R+30)&&nz>34){nz-=2;g.font=F(nz,true)}
+ const CX=W/2;let nz=62;/* الاسم في المنتصف الفعلي والفراغ المقابل على اليمين */g.font=F(nz,true);while(g.measureText(s.name).width>W-2*(130+2*R+30)&&nz>34){nz-=2;g.font=F(nz,true)}
  txt(s.name,CX,LY-4,nz,true,'#075c3a');
  if(s.year)txt('العام الدراسي '+s.year,CX,LY+50,30,false,'#666');
  let y=LY+R+120;
@@ -2603,7 +2603,7 @@ function noticeData(c){
 function noticeHTML(d){
  const{s,c}=d,row=(k,v,st)=>`<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #ddd;padding:4px 0;${st||''}"><b>${k}</b><span>${v}</span></div>`;
  return`<div class="notice" style="font-family:Tahoma,Arial,sans-serif;border:2px solid #b18116;border-radius:14px;padding:18px;background:#fff;color:#222;max-width:560px;margin:0 auto;line-height:1.7;font-size:14px">
- <div style="display:flex;align-items:center;gap:10px;border-bottom:2px solid #075c3a;padding-bottom:8px;margin-bottom:8px"><img src="${LOGO}" alt="" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #b18116;flex:none;background:#fff"><div style="flex:1;min-width:0;text-align:center"><div style="font-weight:bold;color:#075c3a;font-size:19px;line-height:1.3">${esc(s.name)}</div><span style="display:inline-block;background:#b18116;color:#fff;border-radius:99px;padding:1px 14px;font-weight:bold;font-size:14px;margin:3px 0">${esc(c.cls||'بدون فصل')}</span><div style="font-size:12px;color:#555">${esc(d.date)} — ${esc(d.hijri)}</div></div><span style="width:66px;flex:none"></span></div>
+ <div style="display:flex;flex-direction:row-reverse;align-items:center;gap:10px;border-bottom:2px solid #075c3a;padding-bottom:8px;margin-bottom:8px"><img src="${LOGO}" alt="" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #b18116;flex:none;background:#fff"><div style="flex:1;min-width:0;text-align:center"><div style="font-weight:bold;color:#075c3a;font-size:19px;line-height:1.3">${esc(s.name)}</div><span style="display:inline-block;background:#b18116;color:#fff;border-radius:99px;padding:1px 14px;font-weight:bold;font-size:14px;margin:3px 0">${esc(c.cls||'بدون فصل')}</span><div style="font-size:12px;color:#555">${esc(d.date)} — ${esc(d.hijri)}</div></div><span style="width:66px;flex:none"></span></div>
  <h3 style="text-align:center;margin:6px 0 10px;background:#075c3a;color:#fff;border-radius:8px;padding:6px">إشعار مطالبة مالية</h3>
  ${row('الطفل',esc(c.name))}${row('الفصل',esc(c.cls||'—'))}${c.parent?row('ولي الأمر',esc(c.parent)):''}
  <div style="margin-top:8px;font-weight:bold;color:#075c3a">كشف الحساب</div>
@@ -2637,10 +2637,10 @@ async function noticeCanvas(d){
    t.split('\n').forEach(line=>{let cur='';line.split(' ').forEach(w=>{const tt=cur?cur+' '+w:w;if(ctx.measureText(tt).width>mx&&cur){emit(cur);cur=w}else cur=tt});emit(cur)})};
   const hy=y,R=56;
   if(draw){
-   const LX=W-P-R;if(img){ctx.save();ctx.beginPath();ctx.arc(LX,hy+R,R,0,Math.PI*2);ctx.clip();const sc=Math.max(2*R/img.width,2*R/img.height);ctx.drawImage(img,LX-img.width*sc/2,hy+R-img.height*sc/2,img.width*sc,img.height*sc);ctx.restore()}
+   const LX=P+R;if(img){ctx.save();ctx.beginPath();ctx.arc(LX,hy+R,R,0,Math.PI*2);ctx.clip();const sc=Math.max(2*R/img.width,2*R/img.height);ctx.drawImage(img,LX-img.width*sc/2,hy+R-img.height*sc/2,img.width*sc,img.height*sc);ctx.restore()}
    ctx.strokeStyle='#b18116';ctx.lineWidth=4;ctx.beginPath();ctx.arc(LX,hy+R,R,0,Math.PI*2);ctx.stroke();
   }
-  const CX=(P+(W-P-2*R-24))/2,MW=W-P-2*R-24-P;let nz=42;sf(nz,true,'#075c3a');while(ctx.measureText(s.name).width>MW&&nz>24){nz-=2;sf(nz,true,'#075c3a')}if(draw){ctx.textAlign='center';ctx.fillText(s.name,CX,hy+42)}
+  const CX=((P+2*R+24)+(W-P))/2,MW=W-P-(P+2*R+24);let nz=42;sf(nz,true,'#075c3a');while(ctx.measureText(s.name).width>MW&&nz>24){nz-=2;sf(nz,true,'#075c3a')}if(draw){ctx.textAlign='center';ctx.fillText(s.name,CX,hy+42)}
   const cl=c.cls||'بدون فصل';sf(28,true,'#fff');const bw=ctx.measureText(cl).width+44;
   if(draw){ctx.fillStyle='#b18116';const bx=CX-bw/2,by=hy+56,bh=44,r=22;ctx.beginPath();ctx.moveTo(bx+r,by);ctx.arcTo(bx+bw,by,bx+bw,by+bh,r);ctx.arcTo(bx+bw,by+bh,bx,by+bh,r);ctx.arcTo(bx,by+bh,bx,by,r);ctx.arcTo(bx,by,bx+bw,by,r);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(cl,bx+bw/2,by+32)}
   sf(23,false,'#555');if(draw){ctx.textAlign='center';ctx.fillText(d.date+' — '+d.hijri,CX,hy+126)}
@@ -3827,7 +3827,7 @@ try{
  if(x)startSession(x);
 }catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const APP_VER='v43';
+const APP_VER='v44';
 var appReload=function(){location.replace(location.pathname+'?u='+Date.now())};
 async function verInfo(){
  const a=$('appVer');if(!a)return;a.textContent=APP_VER;
