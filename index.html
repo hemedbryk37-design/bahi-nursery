@@ -23,6 +23,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .hb small{background:#075c3a;color:#fff;border-radius:10px;padding:0 6px;font-size:11px;min-width:16px;text-align:center}.hb small:empty{display:none}
 .hb:disabled{opacity:.4;cursor:default}
 .hbhide{display:none!important}
+.smsCnt{font-size:12px;margin-top:3px;font-weight:normal}
 input[type="date"],input[type="month"],input[type="datetime-local"]{direction:rtl;text-align:right;unicode-bidi:isolate}
 input[type="date"]::-webkit-datetime-edit,input[type="month"]::-webkit-datetime-edit,input[type="datetime-local"]::-webkit-datetime-edit{direction:rtl;unicode-bidi:isolate;text-align:right}
 input[type="date"]::-webkit-datetime-edit-fields-wrapper,input[type="month"]::-webkit-datetime-edit-fields-wrapper,input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper{direction:rtl;unicode-bidi:isolate}
@@ -735,15 +736,17 @@ h1{margin:0 0 14px;font-size:24px}.top h1{margin:0}h3{margin:0 0 10px}
 </div></details>
 <details class="acc"><summary>💬 قوالب رسائل أولياء الأمور</summary><div class="accb">
 <div class="form">
-    <label class="full">نص رسالة التذكير والمطالبة — يمكنك استخدام {child} اسم الطفل، و{due} المبلغ المتبقي، و{nursery} اسم الحضانة<textarea id="sRemind" rows="6" style="width:100%"></textarea></label>
-    <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sRemind.value=DEF_REMIND">استرجاع النص الافتراضي</button></div>
-    <label class="full">نص رسالة الغياب — المتغيرات: {child} اسم الطفل، {date} التاريخ، {nursery} اسم الحضانة<textarea id="sAbsMsg" rows="4" style="width:100%"></textarea></label>
+    <label class="full">نص رسالة التذكير والمطالبة — يمكنك استخدام {child} اسم الطفل، و{due} المبلغ المتبقي، و{nursery} اسم الحضانة<textarea id="sRemind" rows="6" style="width:100%" oninput="smsCnt('sRemind')"></textarea><div class="smsCnt" id="cnt_sRemind"></div></label>
+    <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sRemind.value=DEF_REMIND;smsCnt('sRemind')">استرجاع النص الافتراضي</button></div>
+    <label class="full">نص رسالة المطالبة عبر SMS (مختصر 150–190 حرفًا) — المتغيرات: {child}، {due}، {nursery}<textarea id="sSmsRemind" rows="3" style="width:100%" oninput="smsCnt('sSmsRemind')"></textarea><div class="smsCnt" id="cnt_sSmsRemind"></div></label>
+    <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sSmsRemind.value=DEF_SMS_REMIND;smsCnt('sSmsRemind')">استرجاع نص الـSMS الافتراضي</button></div>
+    <label class="full">نص رسالة الغياب — المتغيرات: {child} اسم الطفل، {date} التاريخ، {nursery} اسم الحضانة<textarea id="sAbsMsg" rows="4" style="width:100%" oninput="smsCnt('sAbsMsg')"></textarea><div class="smsCnt" id="cnt_sAbsMsg"></div></label>
     <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sAbsMsg.value=DEF_ABS">استرجاع نص الغياب الافتراضي</button></div>
-    <label class="full">نص رسالة الحضور — المتغيرات: {child} {date} {nursery}<textarea id="sPresMsg" rows="3" style="width:100%"></textarea></label>
+    <label class="full">نص رسالة الحضور — المتغيرات: {child} {date} {nursery}<textarea id="sPresMsg" rows="3" style="width:100%" oninput="smsCnt('sPresMsg')"></textarea><div class="smsCnt" id="cnt_sPresMsg"></div></label>
     <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sPresMsg.value=DEF_PRES">استرجاع نص الحضور الافتراضي</button></div>
-    <label class="full">نص رسالة التأخير — المتغيرات: {child} {date} {nursery}<textarea id="sLateMsg" rows="3" style="width:100%"></textarea></label>
+    <label class="full">نص رسالة التأخير — المتغيرات: {child} {date} {nursery}<textarea id="sLateMsg" rows="3" style="width:100%" oninput="smsCnt('sLateMsg')"></textarea><div class="smsCnt" id="cnt_sLateMsg"></div></label>
     <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sLateMsg.value=DEF_LATE">استرجاع نص التأخير الافتراضي</button></div>
-    <label class="full">نص رسالة الاستئذان — المتغيرات: {child} {date} {nursery}<textarea id="sExcMsg" rows="3" style="width:100%"></textarea></label>
+    <label class="full">نص رسالة الاستئذان — المتغيرات: {child} {date} {nursery}<textarea id="sExcMsg" rows="3" style="width:100%" oninput="smsCnt('sExcMsg')"></textarea><div class="smsCnt" id="cnt_sExcMsg"></div></label>
     <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sExcMsg.value=DEF_EXC">استرجاع نص الاستئذان الافتراضي</button></div>
     <label class="full">نص إشعار الإجازة الطارئة — المتغيرات: {nursery} {date} {day} {reason}<textarea id="sHolMsg" rows="4" style="width:100%"></textarea></label>
     <div class="actions full" style="grid-column:1/-1"><button type="button" class="btn light mini" onclick="sHolMsg.value=DEF_HOL">استرجاع نص الإجازة الافتراضي</button></div>
@@ -941,7 +944,7 @@ const cur$=()=>db.settings.cur?' '+esc(db.settings.cur):'';
 /* ---------- الدخول ---------- */
 function doLogin(){
  const u=loginUser.value.trim().toLowerCase(), p=loginPass.value;
- const x=db.users.find(a=>a.u.toLowerCase()===u&&a.p===hash(p));
+ const x=db.users.find(a=>a.u.toLowerCase()===u&&(a.p===hash(p)||a.p===hash(arDig(p))));
  if(!x){aAlert('اسم المستخدم أو كلمة المرور غير صحيحة');return}
  try{localStorage.setItem(USERKEY,x.u)}catch(e){}
  loginPass.value='';startSession(x);
@@ -1034,6 +1037,7 @@ function compress(file,cb){
 }
 let pendingPhoto=null;
 function photoPicked(inp){pendingPhoto=inp.files[0]||null;(inp===cPhoto?cCam:cPhoto).value="";const n=$("photoName");if(pendingPhoto){n.textContent="✓ "+(pendingPhoto.name||"صورة");n.style.display=""}else n.style.display="none"}
+const arDig=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 const normDigits=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
 const isAdmin=()=>cur&&ROLES[cur.role].admin;
 function parseNid(n){
@@ -2149,9 +2153,9 @@ function addUser(){
  const u=uName.value.trim(),p=uPass.value;
  if(!u||p.length<4){aAlert('اكتب اسم مستخدم وكلمة مرور (4 أحرف على الأقل)');return}
  if(db.users.some(x=>x.u.toLowerCase()===u.toLowerCase())){aAlert('اسم المستخدم موجود');return}
- db.users.push({u,p:hash(p),role:uRole.value});uName.value='';uPass.value='';save();toast('تمت إضافة المستخدم');
+ db.users.push({u,p:hash(arDig(p)),role:uRole.value});uName.value='';uPass.value='';save();toast('تمت إضافة المستخدم');
 }
-async function resetPass(i){const p=await aPrompt('كلمة المرور الجديدة للمستخدم "'+db.users[i].u+'" (4 أحرف على الأقل):','password');if(p===null)return;if(p.length<4){aAlert('قصيرة جدًا');return}db.users[i].p=hash(p);save();toast('تم التغيير')}
+async function resetPass(i){const p=await aPrompt('كلمة المرور الجديدة للمستخدم "'+db.users[i].u+'" (4 أحرف على الأقل):','password');if(p===null)return;if(p.length<4){aAlert('قصيرة جدًا');return}db.users[i].p=hash(arDig(p));save();toast('تم التغيير')}
 async function delUser(i){
  const u=db.users[i];
  if(u.u===cur.u){aAlert('لا يمكن حذف المستخدم الحالي');return}
@@ -2160,9 +2164,9 @@ async function delUser(i){
 }
 function changeMyPass(){
  const me=db.users.find(u=>u.u===cur.u);
- if(!me||me.p!==hash(oldPass.value)){aAlert('كلمة المرور الحالية غير صحيحة');return}
+ if(!me||(me.p!==hash(oldPass.value)&&me.p!==hash(arDig(oldPass.value)))){aAlert('كلمة المرور الحالية غير صحيحة');return}
  if(newPass.value.length<4){aAlert('الجديدة قصيرة (4 أحرف على الأقل)');return}
- me.p=hash(newPass.value);oldPass.value='';newPass.value='';save();toast('تم تغيير كلمة المرور');
+ me.p=hash(arDig(newPass.value));oldPass.value='';newPass.value='';save();toast('تم تغيير كلمة المرور');
 }
 
 /* ---------- النسخ الاحتياطي والإعدادات ---------- */
@@ -2191,7 +2195,7 @@ function restoreData(inp){
  r.readAsText(f);
 }
 function saveSettings(){
- const s=db.settings;s.name=sName.value.trim()||'إدارة الحضانات ورياض الأطفال';s.slogan=sSlogan.value.trim();s.phone=sPhone.value.trim();s.year=sYear.value.trim();s.cur=sCur.value.trim();s.hijriAdj=+sHijri.value||0;s.voda=sVoda.value.trim();s.insta=sInsta.value.trim();s.remind=sRemind.value.trim();s.absMsg=sAbsMsg.value.trim();s.presMsg=sPresMsg.value.trim();s.lateMsg=sLateMsg.value.trim();s.excMsg=sExcMsg.value.trim();s.holMsg=sHolMsg.value.trim();
+ const s=db.settings;s.name=sName.value.trim()||'إدارة الحضانات ورياض الأطفال';s.slogan=sSlogan.value.trim();s.phone=sPhone.value.trim();s.year=sYear.value.trim();s.cur=sCur.value.trim();s.hijriAdj=+sHijri.value||0;s.voda=sVoda.value.trim();s.insta=sInsta.value.trim();s.remind=sRemind.value.trim();s.smsRemind=sSmsRemind.value.trim();s.absMsg=sAbsMsg.value.trim();s.presMsg=sPresMsg.value.trim();s.lateMsg=sLateMsg.value.trim();s.excMsg=sExcMsg.value.trim();s.holMsg=sHolMsg.value.trim();
  save();toast('تم حفظ الإعدادات');
 }
 async function wipeAll(){
@@ -2220,7 +2224,7 @@ function refresh(){
  sMinY.value=Math.floor(s.minM/12);sMinM.value=s.minM%12;sMaxY.value=Math.floor(s.maxM/12);sMaxM.value=s.maxM%12;sAbsPct.value=s.absPct;sEvalMax.value=s.evalMax;sPassPct.value=s.passPct;sDueSoon.value=s.dueSoonDays;sCountry.value=s.countryCode;sWorkStart.value=s.workStart;sWorkEnd.value=s.workEnd;sGrace.value=s.graceMin;sFree.value=s.freeAbsent;sDayBase.value=s.dayBase;sLateDeduct.value=s.lateDeduct;sHours.value=s.hoursPerDay;sAbsConsec.value=s.absConsec;sAbsMonth.value=s.absMonth;
  sHijri.value=String(s.hijriAdj||0);sInstN.value=s.instN;sInstEvery.value=s.instEvery;sInstFirst.value=s.instFirst;sDefFee.value=s.defFee||0;
  sExcMode.value=s.excMode||'pct';sExcVal.value=s.excVal??10;sRefMode.value=s.refMode;sRefDate.value=s.refDate;sStrict.value=s.strict?'1':'0';
- sName.value=s.name;sSlogan.value=s.slogan;sPhone.value=s.phone;sYear.value=s.year;sCur.value=s.cur;sVoda.value=s.voda||'';sInsta.value=s.insta||'';sRemind.value=s.remind||DEF_REMIND;sAbsMsg.value=s.absMsg||DEF_ABS;sPresMsg.value=s.presMsg||DEF_PRES;sLateMsg.value=s.lateMsg||DEF_LATE;sExcMsg.value=s.excMsg||DEF_EXC;sHolMsg.value=s.holMsg||DEF_HOL;
+ sName.value=s.name;sSlogan.value=s.slogan;sPhone.value=s.phone;sYear.value=s.year;sCur.value=s.cur;sVoda.value=s.voda||'';sInsta.value=s.insta||'';sRemind.value=s.remind||DEF_REMIND;sSmsRemind.value=s.smsRemind||DEF_SMS_REMIND;sAbsMsg.value=s.absMsg||DEF_ABS;sPresMsg.value=s.presMsg||DEF_PRES;sLateMsg.value=s.lateMsg||DEF_LATE;sExcMsg.value=s.excMsg||DEF_EXC;smsCountersAll();sHolMsg.value=s.holMsg||DEF_HOL;
  $('lastBackup').textContent=db.lastBackup?'آخر نسخة احتياطية: '+db.lastBackup:'لم يتم تنزيل نسخة احتياطية بعد على هذا الجهاز.';
  document.querySelectorAll('.fin').forEach(e=>e.style.display=fin()?'':'none');
 }
@@ -2522,6 +2526,44 @@ const KC=new Intl.Collator('ar');
 const _nk=new Map(),kidKey=n=>{n=String(n||'');let k=_nk.get(n);if(k===undefined){k=nameKey(n);if(_nk.size>5000)_nk.clear();_nk.set(n,k)}return k};
 const kidSort=(a,b)=>KC.compare(kidKey(a.name),kidKey(b.name));
 const DEF_REMIND='السلام عليكم ورحمة الله وبركاته،\nولي أمر الطفل {child} الكريم،\nنشكر لكم ثقتكم بنا، ونحيطكم علمًا بأن المتبقي من المصروفات الدراسية هو {due}.\nنرجو التكرم بالسداد في أقرب وقت يناسبكم، وإن كنتم قد سددتم فنعتذر عن التذكير ونشكر لكم تعاونكم.\nجزاكم الله خيرًا،\nإدارة {nursery}';
+const DEF_SMS_REMIND='السلام عليكم، ولي أمر الطفل {child}، نحيطكم علمًا بأن المتبقي من المصروفات هو {due}. نشكر تعاونكم. إدارة {nursery}';
+const SMS_MAX=190;
+const smsSeg=n=>n<=70?1:Math.ceil(n/67);
+function smsSample(t){const k=db.children.map(c=>c.name).sort((a,b)=>b.length-a.length)[0]||'محمد أحمد علي';return String(t||'').split('{child}').join(k).split('{due}').join(moneyTxt(1450)).split('{date}').join(today()).split('{nursery}').join(db.settings.name||'')}
+function smsCnt(id){
+ const ta=$(id),c=$('cnt_'+id);if(!ta||!c)return;const n=smsSample(ta.value).length;
+ if(id==='sSmsRemind'){
+  if(n<=70)c.innerHTML='<span style="color:#087348">'+n+' حرفًا — رسالة SMS واحدة ✅</span>';
+  else if(n<=SMS_MAX)c.innerHTML='<span style="color:#087348">'+n+' حرفًا — '+smsSeg(n)+' رسائل SMS متصلة ✅ (الحد الآمن '+SMS_MAX+')</span>';
+  else c.innerHTML='<span style="color:#b33a2e">⚠️ '+n+' حرفًا — يتجاوز حد '+SMS_MAX+' وقد يتحول إلى MMS ويتعذّر إرساله. اختصره.</span>';
+ }else{
+  c.innerHTML='<span style="color:'+(n>SMS_MAX?'#b8860b':'#666')+'">'+n+' حرفًا (بأطول اسم طفل) — واتساب بلا حد؛ وعند الإرسال كـ SMS '+(n>SMS_MAX?'تُختصر تلقائيًا':'تُرسل كما هي')+'</span>';
+ }
+}
+function smsCountersAll(){['sSmsRemind','sRemind','sAbsMsg','sPresMsg','sLateMsg','sExcMsg'].forEach(smsCnt)}
+/* اختصار عام لأي نص يتجاوز حد الـSMS: تحية موجزة، حذف الزخارف والأسطر */
+function smsCompact(t){
+ return String(t||'').replace(/\*/g,'').replace(/[─—]{2,}/g,' ').replace(/السلام عليكم ورحمة الله وبركاته/g,'السلام عليكم')
+  .replace(/نشكر لكم ثقتكم بنا[،,]?\s*/g,'').replace(/جزاكم الله خيرًا[،,]?\s*/g,'').replace(/ الكريم(?=[،,.\s])/g,'')
+  .replace(/\s*\n+\s*/g,' ').replace(/\s{2,}/g,' ').trim();
+}
+/* نص SMS مختصر للمطالبة المالية: يلتزم دائمًا بحد SMS_MAX */
+function smsNotice(c,rem){
+ const s=db.settings,fill=t=>String(t).split('{child}').join(c.name).split('{due}').join(moneyTxt(rem)).split('{nursery}').join(s.name).split('{date}').join(today());
+ let t=fill(s.smsRemind||DEF_SMS_REMIND);
+ if(t.length>SMS_MAX)t=smsCompact(t);
+ if(t.length>SMS_MAX)t=fill('ولي أمر الطفل {child}: المتبقي من المصروفات {due}. نشكر تعاونكم. {nursery}');
+ if(t.length>SMS_MAX)t=('ولي أمر '+c.name+': المتبقي '+moneyTxt(rem)+'. '+s.name).slice(0,SMS_MAX);
+ return t;
+}
+function receiptSmsText(p){
+ const c=db.children.find(x=>x.id===p.child)||{name:''},s=db.settings,rem=moneyTxt(remainOf(c)),amt=moneyTxt(p.amount);
+ const v=['السلام عليكم، ولي أمر الطفل '+c.name+'، تم استلام '+amt+' بتاريخ '+p.date+'، والمتبقي '+rem+'. شكرًا لكم. إدارة '+s.name,
+  'ولي أمر '+c.name+': تم استلام '+amt+' بتاريخ '+p.date+'، المتبقي '+rem+'. '+s.name,
+  'ولي أمر '+c.name+': استلمنا '+amt+'، المتبقي '+rem+'.'];
+ return v.find(x=>x.length<=SMS_MAX)||v[2];
+}
+
 const PAY_METHODS=['نقدي','فودافون كاش','إنستاباي','تحويل بنكي','أخرى'];
 let duesFilter='all';
 function setDuesFilter(f){duesFilter=f;renderDues()}
@@ -2557,7 +2599,7 @@ function doQuickPay(id){
  const p={id:Date.now(),no:db.seq,child:id,amount,date:qpDate.value||today(),hijri:'',method:qpMethod.value,note:qpNote.value.trim(),by:cur?cur.u:''};
  db.payments.push(p);
  const how=qpSend.value;let noPhone=false;
- if(how){const ph=kidPhone(c),t=receiptMsg(p);if(how==='sms'){if(smsLink(ph,t))openSms(ph,t);else noPhone=true}else{if(waLink(ph,t))openWa(ph,t);else noPhone=true}}
+ if(how){const ph=kidPhone(c),t=how==='sms'?receiptSmsText(p):receiptMsg(p);if(how==='sms'){if(smsLink(ph,t))openSms(ph,t);else noPhone=true}else{if(waLink(ph,t))openWa(ph,t);else noPhone=true}}
  closeModal();save();showReceipt(p.id);
  if(noPhone)toast('لا يوجد رقم لولي الأمر لإرسال الإيصال');
 }
@@ -3057,7 +3099,10 @@ function smsLink(phone,text){
  return'sms:'+n+(/iPhone|iPad|iPod/i.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(String(text).replace(/\*/g,''));
 }
 function openSms(phone,text){
- const u=smsLink(phone,text);if(!u){aAlert('لا يوجد رقم هاتف مسجَّل لولي الأمر');return false}
+ if(!smsLink(phone,text)){aAlert('لا يوجد رقم هاتف مسجَّل لولي الأمر');return false}
+ let t=String(text||'');if(t.length>SMS_MAX)t=smsCompact(t);
+ if(t.length>SMS_MAX)toast('⚠️ الرسالة '+t.length+' حرفًا وقد تتحول إلى MMS — يُفضَّل إرسالها عبر واتساب');
+ const u=smsLink(phone,t);
  const a=document.createElement('a');a.href=u;document.body.appendChild(a);a.click();a.remove();return true;
 }
 function openWa(phone,text){
@@ -3071,8 +3116,8 @@ function receiptMsg(p){
  const c=db.children.find(x=>x.id===p.child)||{name:''};
  return'السلام عليكم ورحمة الله وبركاته، ولي أمر الطفل '+c.name+'.\nتم استلام مبلغ '+moneyTxt(p.amount)+' بتاريخ '+p.date+(p.method?' ('+p.method+')':'')+'، سند رقم '+payNo(p)+'.\nالمتبقي: '+moneyTxt(remainOf(c))+'.\nشكرًا لكم.\nإدارة '+db.settings.name;
 }
-function rcSend(pid,how){const p=db.payments.find(x=>x.id===pid);if(!p)return;const c=db.children.find(x=>x.id===p.child);if(!c)return;const t=receiptMsg(p);if(how==='sms')openSms(kidPhone(c),t);else openWa(kidPhone(c),t)}
-function noticeSms(id){const c=db.children.find(x=>x.id===id);if(c)openSms(kidPhone(c),noticeWAText(noticeData(c)))}
+function rcSend(pid,how){const p=db.payments.find(x=>x.id===pid);if(!p)return;const c=db.children.find(x=>x.id===p.child);if(!c)return;const t=how==='sms'?receiptSmsText(p):receiptMsg(p);if(how==='sms')openSms(kidPhone(c),t);else openWa(kidPhone(c),t)}
+function noticeSms(id){const c=db.children.find(x=>x.id===id);if(c)openSms(kidPhone(c),smsNotice(c,noticeData(c).rem))}
 
 /* ---------- تذكير الغياب + التحضير الجماعي بتأكيد ---------- */
 const DEF_ABS='السلام عليكم ورحمة الله وبركاته،\nولي أمر الطفل {child} الكريم،\nنود الاطمئنان على نجلكم/كريمتكم لتغيّبه اليوم عن {nursery} بتاريخ {date}، نتمنى له دوام الصحة والعافية.';
@@ -3827,7 +3872,7 @@ try{
  if(x)startSession(x);
 }catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const APP_VER='v44';
+const APP_VER='v45';
 var appReload=function(){location.replace(location.pathname+'?u='+Date.now())};
 async function verInfo(){
  const a=$('appVer');if(!a)return;a.textContent=APP_VER;
